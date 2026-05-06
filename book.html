@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Читать книгу - Врата Балдура</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lora:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --bg-dark: #0B0A18;
+            --bg-card: #1A182D;
+            --accent-gold: #C9A86A;
+            --accent-red: #8B0000;
+            --accent-green: #2E8B57;
+            --accent-purple: #6A5ACD;
+            --text-light: #F5F3F0;
+            --text-muted: #A09B8C;
+            --grid-margin: 60px;
+            --grid-gutter: 24px;
+            --content-width: 872px;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        .hero-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at 20% 50%, rgba(43,35,63,0.4) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(26,24,45,0.3) 0%, transparent 50%),
+                        linear-gradient(135deg, var(--bg-dark) 0%, #1A182D 100%);
+        }
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        .particle {
+            position: absolute;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: floatParticle linear infinite;
+        }
+        @keyframes floatParticle {
+            0% { transform: translate(0,0) rotate(0deg); }
+            25% { transform: translate(15px,-15px) rotate(90deg); }
+            50% { transform: translate(0,-25px) rotate(180deg); }
+            75% { transform: translate(-15px,-10px) rotate(270deg); }
+            100% { transform: translate(0,0) rotate(360deg); }
+        }
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 var(--grid-margin);
+        }
+        .content-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+        }
+        .book-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(11,10,24,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(201,168,106,0.1);
+            padding: 15px 0;
+        }
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .book-nav-left, .book-nav-right { flex: 1; }
+        .book-nav-center { flex: 2; text-align: center; }
+        .nav-button {
+            background: transparent;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .nav-button:hover:not(:disabled) {
+            background: var(--accent-gold);
+            color: var(--bg-dark);
+        }
+        .nav-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .chapter-title-nav {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            color: var(--accent-gold);
+        }
+        .chapter-progress {
+            margin-top: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        .reading-progress {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(26,24,45,0.5);
+            z-index: 999;
+        }
+        .reading-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-gold));
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .book-main { padding: 120px 0 80px; }
+        .chapter { display: none; animation: fadeIn 0.5s ease; }
+        .chapter.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chapter-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        .chapter-number {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            color: var(--accent-gold);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+        .chapter-title-main {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            margin-bottom: 30px;
+            color: var(--text-light);
+            line-height: 1.2;
+        }
+        .chapter-meta {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .book-text {
+            font-family: 'Lora', serif;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--text-light);
+            position: relative;
+        }
+        .book-text p { margin-bottom: 30px; text-align: justify; }
+        .drop-cap {
+            float: left;
+            font-family: 'Cinzel', serif;
+            font-size: 4.5rem;
+            line-height: 1;
+            margin: 0.1em 0.1em 0 0;
+            color: var(--accent-gold);
+        }
+        .interactive-word {
+            background: rgba(201,168,106,0.1);
+            padding: 2px 4px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        .interactive-word:hover { background: rgba(201,168,106,0.3); }
+        .interactive-word.found {
+            background: rgba(201,168,106,0.25);
+            border-left: 2px solid var(--accent-gold);
+        }
+        .spoiler {
+            background: #2a1e36;
+            color: #a09b8c;
+            padding: 0 3px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+        .spoiler.revealed {
+            background: transparent;
+            color: var(--text-light);
+            font-weight: normal;
+        }
+        .interactive-element {
+            margin: 40px 0;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(201,168,106,0.2);
+        }
+        .character-portrait {
+            background: var(--bg-card);
+            padding: 30px;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .character-image {
+            width: 150px;
+            height: 200px;
+            background: linear-gradient(135deg, #2A1E36, #3D2B4A);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-gold);
+            font-size: 3rem;
+            flex-shrink: 0;
+        }
+        .character-info { flex: 1; }
+        .character-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--text-light);
+        }
+        .character-title {
+            color: var(--accent-gold);
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        .character-description {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .battle-scene {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 15px;
+            margin: 40px 0;
+        }
+        .scene-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            text-align: center;
+            color: var(--accent-gold);
+        }
+        .battle-grid {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+        .battle-position {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .battle-position:hover { transform: translateY(-5px); }
+        .battle-avatar {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg,#2A1E36,#3D2B4A);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--accent-gold);
+        }
+        .dialogue, .map-container {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 40px;
+            margin: 40px 0;
+        }
+        .dialogue-line {
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideIn 0.5s forwards;
+        }
+        @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+        .speaker {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        .speech {
+            color: var(--text-light);
+            line-height: 1.6;
+            padding-left: 20px;
+            border-left: 2px solid rgba(201,168,106,0.3);
+        }
+        .choice {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .choice:hover { border-color: var(--accent-gold); background: rgba(201,168,106,0.1); }
+        .choice.selected { border-color: var(--accent-green); background: rgba(46,139,87,0.1); }
+        .map-path {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 40px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .map-path::before {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: 60px;
+            right: 60px;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, var(--accent-gold), var(--accent-gold) 10px, transparent 10px, transparent 20px);
+            z-index: 1;
+        }
+        .map-location {
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+            background: var(--bg-card);
+            padding: 0 15px;
+        }
+        .location-marker {
+            width: 60px;
+            height: 60px;
+            background: var(--bg-card);
+            border: 2px solid var(--accent-gold);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .info-note {
+            font-size: 0.8rem;
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: 15px;
+        }
+        .reading-stats {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 60px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 20px;
+            text-align: center;
+        }
+        .stat-number {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            color: var(--accent-gold);
+        }
+        .chapter-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(201,168,106,0.2);
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        .nav-chapter {
+            display: flex;
+            flex-direction: column;
+            max-width: 300px;
+        }
+        .nav-direction {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+        .nav-chapter-title {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            font-size: 1.1rem;
+            text-decoration: none;
+        }
+        .section-divider {
+            margin: 60px 0;
+            border: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+        }
+        .home-button-container {
+            text-align: center;
+            margin: 80px 0 40px;
+        }
+        .home-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: transparent;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .home-button:hover {
+            background: var(--accent-gold);
+            color: var(--bg-dark);
+            transform: translateY(-2px);
+        }
+        .popup, .popup-overlay, .popup-spoiler, .popup-spoiler-overlay { display: none; }
+        .popup.active, .popup-overlay.active, .popup-spoiler.active, .popup-spoiler-overlay.active { display: block; }
+        .popup, .popup-spoiler {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            background: var(--bg-card);
+            border: 2px solid var(--accent-gold);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            z-index: 2001;
+        }
+        .popup-overlay, .popup-spoiler-overlay {
+            position: fixed;
+            top:0; left:0; right:0; bottom:0;
+            background: rgba(11,10,24,0.8);
+            z-index: 2000;
+        }
+        .popup-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--accent-gold);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .btn-popup {
+            background: var(--accent-gold);
+            color: var(--bg-dark);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            margin-top: 20px;
+            margin-right: 10px;
+        }
+        @media (max-width: 768px) {
+            .container { padding: 0 20px; }
+            .chapter-title-main { font-size: 2rem; }
+            .stats-grid { grid-template-columns: repeat(2,1fr); }
+            .chapter-navigation { flex-direction: column; }
+            .character-portrait { flex-direction: column; text-align: center; }
+            .battle-grid { gap: 30px; }
+            .map-path::before { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-bg"><div class="particles" id="particles"></div></div>
+    <div class="reading-progress"><div class="reading-progress-fill" id="readingProgress"></div></div>
+    <nav class="book-nav">
+        <div class="container">
+            <div class="nav-inner">
+                <div class="book-nav-left">
+                    <button class="nav-button" id="prevChapter" disabled><i class="fas fa-chevron-left"></i><span>Предыдущая</span></button>
+                </div>
+                <div class="book-nav-center">
+                    <div class="chapter-title-nav" id="currentChapterTitle">Глава 1: Бой на Побережном Пути</div>
+                    <div class="chapter-progress"><span id="chapterProgress">0%</span> прочитано • <span id="interactivesFound">0</span>/<span id="totalInteractives">0</span> интерактивов</div>
+                </div>
+                <div class="book-nav-right">
+                    <button class="nav-button" id="nextChapter"><span>Следующая</span><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="book-main">
+        <div class="container">
+            <!-- ГЛАВА 1 (полный текст) -->
+            <div class="chapter active" id="chapter-1">
+                <div class="content-container">
+                    <header class="chapter-header">
+                        <div class="chapter-number">Глава первая</div>
+                        <h1 class="chapter-title-main">Бой на Побережном Пути</h1>
+                        <div class="chapter-meta">
+                            <div class="meta-item"><i class="fas fa-map-marker-alt"></i><span>Побережный Путь</span></div>
+                            <div class="meta-item"><i class="fas fa-hourglass-half"></i><span>~25 минут</span></div>
+                            <div class="meta-item"><i class="fas fa-swords"></i><span>Боевая сцена</span></div>
+                        </div>
+                    </header>
+                    <div class="book-text" id="bookTextChapter1">
+                        <p><span class="drop-cap">К</span>линки столкнулись с такой силой, что высекли яркие бело-голубые искры, на какой-то миг ослепившие <span class="interactive-word" data-info="abdel">Абделя</span>.</p>
+                        <p>Удар дрожью отозвался в тяжелом лезвии меча, но он не обратил на это внимания и вновь ринулся в атаку. <span class="interactive-word" data-info="abdel">Абдель</span> был достаточно силен и высок, для того чтобы вывести своего противника из равновесия. Человек отступил на несколько шагов назад и поднял левую руку, пытаясь сохранить устойчивость. <span class="interactive-word" data-info="abdel">Абдель</span> моментально увидел брешь в его защите и незамедлительно использовал представившуюся возможность, атаковав противника в грудь резаным ударом, глубоко пройдя сквозь его кольчугу, плоть и кости.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> узнал двоих людей из четырех, пытавшихся его убить. Они были наемными убийцами вроде самого <span class="interactive-word" data-info="abdel">Абделя</span>. Им определенно кто-то заплатил, но вот кто и по какой причине оставалось для него загадкой.</p>
+                        <p>Человек, которого <span class="interactive-word" data-info="abdel">Абдель</span> только что убил, еще некоторое время не мог поверить в свою смерть. Он продолжал смотреть на глубокую рану, которая почти разделила его на две половины. Повсюду была кровь, а в глубине раны зияли кишки. Выражение на его бледном лице было почти комичным: удивленное и даже как будто чем-то разочарованное. Это зрелище заставило трепетать сердце <span class="interactive-word" data-info="abdel">Абделя</span>, и он не мог точно сказать, было ли это от ужаса или от удовольствия. Этой заминки оказалось достаточно, чтобы другой бандит успел подобраться к нему и едва не распороть <span class="interactive-word" data-info="abdel">Абделю</span> живот одним из своих маленьких, острых топориков, которыми наемник яростно вращал во все стороны.</p>
+                        <p>«<span class="interactive-word" data-info="kemon">Кэмон</span>», – сказал <span class="interactive-word" data-info="abdel">Абдель</span>, делая шаг назад, чтобы избежать второго топора. «Давно не виделись».</p>
+                        <p>Он работал с ним ранее, примерно год назад, охраняя склад в Аткатле, где хранилось нечто, что очень многие воры Аткатлы пытались заполучить в свое распоряжение. Отличительной особенностью <span class="interactive-word" data-info="kemon">Кэмона</span> был быстрый и яростный, хотя и не особенно опасный, стиль боя двумя небольшими топориками. Это был невысокий, коренастый человек, из-за чего многие его недостаточно опытные соперники не принимали его всерьез. Но, однако, любой, кому достаточно часто приходилось бывать в стычках подобно <span class="interactive-word" data-info="abdel">Абделю</span>, взглянув на его проворные голубые глаза, мог сказать, что это хитрый и одаренный воин.</p>
+                        <div class="interactive-element character-portrait" data-interactive="kemon">
+                            <div class="character-image"><i class="fas fa-user-ninja"></i></div>
+                            <div class="character-info">
+                                <h3 class="character-name">Кэмон</h3>
+                                <div class="character-title">Наемник Железного Трона</div>
+                                <p class="character-description">Профессиональный убийца, специалист по двуручному оружию. На службе у Саревока. Погибает от удара алебарды Игуса.</p>
+                            </div>
+                        </div>
+                        <p>«<span class="interactive-word" data-info="abdel">Абдель</span>», – произнес <span class="interactive-word" data-info="kemon">Кэмон</span>, – «Мне жаль твоего отца».</p>
+                        <p>Известный прием, более древний, чем сам <span class="interactive-word" data-info="gorion">Горион</span>, иногда казавшийся <span class="interactive-word" data-info="abdel">Абделю</span> самым старым человеком, когда-либо ступавшим по улицам и тропам Фаэруна. Уголком глаза <span class="interactive-word" data-info="abdel">Абдель</span> мог наблюдать за своим приемным отцом. <span class="interactive-word" data-info="gorion">Горион</span> уже вступил в схватку, но как всегда не старался убить противника, который, к сожалению, не имел столь деликатных намерений. Смуглый бандит с лицом, скрытым черной повязкой, обнажив свой скимитар, приближался к нему слишком быстро для того, чтобы старик успел что-либо предпринять. С помощью своей тяжелого дубового посоха <span class="interactive-word" data-info="gorion">Горион</span> все еще сдерживал его напор, но сколь долго он сможет продержаться?</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> позволил <span class="interactive-word" data-info="kemon">Кэмону</span> сделать выпад правым топором и зацепил его оружие своим мечом прямо под бойком топорища. Острое лезвие глубоко врезалось в деревянную рукоять, после чего <span class="interactive-word" data-info="abdel">Абдель</span> дернул свой меч вверх с такой скоростью, что оружие выскочило из руки <span class="interactive-word" data-info="kemon">Кэмона</span>, оставив горящую красную полосу на коже бандита. <span class="interactive-word" data-info="kemon">Кэмон</span> выругался и сделал три шага назад. Потеря одного топора сильно удивила его, возможно даже выбила из колеи, но он был достаточно опытен для того, чтобы не потерять нити поединка. Клинок <span class="interactive-word" data-info="abdel">Абделя</span> прочно засел в рукояти топора.</p>
+                        <p>Наёмник знал, что должен попытаться высвободить свое оружие, но когда за спиной послышался хруст гравия, <span class="interactive-word" data-info="abdel">Абделю</span> все же пришлось отвлечься от этого занятия. Ему оставалось лишь надеяться, что <span class="interactive-word" data-info="kemon">Кэмон</span> будет действовать предсказуемо. Впрочем, убийца полностью оправдал его ожидания. Бандит стремительно приближался с единственным оставшимся топором, крепко зажатым в его руке, намереваясь погрузить его в незащищенный живот своей жертвы.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> быстро присел, прижав свои колени к животу и продолжая держать меч перед собой. В ту же секунду когда он прижался к земле, прямо над ним с глухим свистом пронеслось тяжелое лезвие алебарды. Хруст гравия, который слышал <span class="interactive-word" data-info="abdel">Абдель</span>, был звуком тяжелых шагов <span class="interactive-word" data-info="igus">Игуса</span>, первого из нападавших кого он узнал при встрече на дороге. <span class="interactive-word" data-info="igus">Игусу</span> до сих пор не давал покоя шрам на его лице, оставленный <span class="interactive-word" data-info="abdel">Абделем</span> во время их спора в Джулкуне, восемь месяцев назад. Воспоминание заставило <span class="interactive-word" data-info="abdel">Абделя</span> улыбнуться, даже не смотря на то, что он внезапно оказался забрызган липкой, теплой кровью.</p>
+                        <p>Удар <span class="interactive-word" data-info="igus">Игуса</span> предназначавшийся <span class="interactive-word" data-info="abdel">Абделю</span>, разрубил голову <span class="interactive-word" data-info="kemon">Кэмона</span> от макушки до подбородка. <span class="interactive-word" data-info="abdel">Абдель</span> был разочарован тем, что теперь не сможет спросить у убитого, узнал ли тот, что же все-таки было на охраняемом ими складе.</p>
+                        <div class="interactive-element battle-scene" data-interactive="battle">
+                            <h3 class="scene-title">Сцена боя</h3>
+                            <div class="battle-grid">
+                                <div class="battle-position scene-character" data-character="kemon"><div class="battle-avatar"><i class="fas fa-user-ninja"></i></div><div>Кэмон</div></div>
+                                <div class="battle-position scene-character" data-character="abdel"><div class="battle-avatar"><i class="fas fa-user"></i></div><div>Абдель</div></div>
+                                <div class="battle-position scene-character" data-character="gorion"><div class="battle-avatar"><i class="fas fa-user-injured"></i></div><div>Горион</div></div>
+                                <div class="battle-position scene-character" data-character="igus"><div class="battle-avatar"><i class="fas fa-bow-arrow"></i></div><div>Игус</div></div>
+                            </div>
+                            <div class="info-note"><i class="fas fa-mouse-pointer"></i> Кликните на персонажа для информации</div>
+                        </div>
+                        <p>Все еще оставаясь на земле, <span class="interactive-word" data-info="abdel">Абдель</span> выпрямил ноги и направил свой меч назад, не смотря на то, что рукоятка топора все еще удерживала лезвие. Он надеялся выпустить <span class="interactive-word" data-info="igus">Игусу</span> кишки, пока тот не успел извлечь свою алебарду из головы друга. Внезапно жгучая боль обдала легкие <span class="interactive-word" data-info="abdel">Абделя</span> и заставила его инстинктивно броситься влево.</p>
+                        <p>Пятый бандит, тот который всегда старался держаться сзади, выпустил стрелу из своего арбалета, ранив <span class="interactive-word" data-info="abdel">Абделя</span> в правый бок. Наёмник выдернул ее вместе с несколькими звеньями кольчуги, закричав от боли. Он нашел арбалетчика и, едва их взгляды пересеклись, как тот в ужасе отшатнулся. Он мог лишь надеяться, что арбалетчик был достаточно напуган, чтобы не выстрелить в него еще раз. У <span class="interactive-word" data-info="abdel">Абделя</span> и без него были серьезные проблемы.</p>
+                        <p><span class="interactive-word" data-info="igus">Игус</span> проклинал все на свете, пытаясь вытащить лезвие алебарды из головы <span class="interactive-word" data-info="kemon">Кэмона</span>. <span class="interactive-word" data-info="abdel">Абдель</span> не мог так оставить его, но должен был посмотреть, как идут дела у своего приемного отца. <span class="interactive-word" data-info="gorion">Горион</span> держался неплохо. Он изматывал противника, заставляя того наносить один бесполезный удар скимитара за другим.</p>
+                        <div class="dialogue">
+                            <div class="dialogue-line"><div class="speaker">Горион</div><div class="speech">«Мы так можем продолжать бесконечно, калимшит», – сказал Горион, делая свое предположение о национальности противника по его необычной одежде и выбору оружия, – «или достаточно долго для того, чтобы ты успел рассказать мне, кто вас нанял и зачем».</div></div>
+                            <div class="dialogue-line"><div class="speaker">Калимшит</div><div class="speech">«Нам специально доплатили, чтобы мы не отвечали на подобные вопросы, сударь. Хотя вы можете отдать нам своего подопечного и возможно останетесь в живых».</div></div>
+                        </div>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> освободил свой меч от топора <span class="interactive-word" data-info="kemon">Кэмона</span>, продолжая тем временем наблюдать за неуклюжими движениями <span class="interactive-word" data-info="igus">Игуса</span> и перемещениями своего отца.</p>
+                        <p>Раздался звук, словно кто-то уронил перезрелую дыню с высокой башни – это <span class="interactive-word" data-info="igus">Игус</span> наконец-то извлек свою алебарду. Он взмахнул оружием вверх по окружности, обдавая <span class="interactive-word" data-info="abdel">Абделя</span> и окрестности еще большим количеством крови <span class="interactive-word" data-info="kemon">Кэмона</span>. В ответ <span class="interactive-word" data-info="abdel">Абдель</span> метнул топор, но <span class="interactive-word" data-info="igus">Игус</span> с легкостью уклонился от него. Бросок не был направлен на то, чтобы убить <span class="interactive-word" data-info="igus">Игуса</span>, а служил всего лишь для того, чтобы отвлечь его внимание и вывести из равновесия. <span class="interactive-word" data-info="abdel">Абдель</span> знал, что у него не больше секунды, пока <span class="interactive-word" data-info="igus">Игус</span> не смотрит в его сторону, и попытался воплотить свой план в жизнь.</p>
+                        <p>Он молниеносно подпрыгнул в воздух и вонзил свой меч в щель между ржавыми пластинами доспехов его противника еще до того, как его ноги вновь обрели твердую опору. <span class="interactive-word" data-info="abdel">Абдель</span> намеревался рвануть меч вверх, чтобы выпотрошить <span class="interactive-word" data-info="igus">Игуса</span>, рассчитывая на растерянность противника, однако тот ловко соскользнул с лезвия. Из его раны непрерывным потоком текла кровь, но <span class="interactive-word" data-info="igus">Игус</span>, безусловно испытывая адскую боль, продолжал сражаться.</p>
+                        <p>Алебарда опустилась вниз так быстро, что <span class="interactive-word" data-info="abdel">Абдель</span> лишь в последнюю секунду успел парировать ее смертоносный удар. Лезвие его меча глубоко врезалось в рукоять алебарды, и на этот раз уже <span class="interactive-word" data-info="abdel">Абдель</span> оказался безоружным. <span class="interactive-word" data-info="igus">Игус</span> оскалился, обнажая свои желтые зубы среди клочьев спутанной бороды – теперь у него было неоспоримое преимущество. Несмотря на то, что боль от усилия, которое еще больше расширило его рану, когда он вырывал длинное, тяжелое оружие из сильных рук <span class="interactive-word" data-info="abdel">Абделя</span> была почти невыносимой, <span class="interactive-word" data-info="igus">Игусу</span> все же удалось лишить своего врага его меча.</p>
+                        <p>Когда меч беспомощно звякнул о камень на дороге, <span class="interactive-word" data-info="igus">Игус</span> даже позволил себе издать некое подобие смеха. <span class="interactive-word" data-info="abdel">Абдель</span> находился в более затруднительном положении, чем он сам. Наёмник все еще слышал за спиной звон стали, означавший то, что отцу до сих пор приходилось отбивать атаки калимшита. <span class="interactive-word" data-info="abdel">Абдель</span> вынужден был сражаться в одиночку и без оружия.</p>
+                        <p><span class="interactive-word" data-info="igus">Игус</span>, уже сильно уставший и потерявший много крови, приближался медленной неуверенной походкой, и <span class="interactive-word" data-info="abdel">Абдель</span> был почти разочарован, когда ему удалось с легкостью отклонить удар алебарды одной рукой. Сила, с которой кулак юного наемника врезался в <span class="interactive-word" data-info="igus">Игуса</span>, едва не сломал парню руку. Не обращая внимания на боль, <span class="interactive-word" data-info="abdel">Абдель</span> пнул своего противника, погружая тяжелый каблук сапога в кровоточащую рану.</p>
+                        <p>Ноги <span class="interactive-word" data-info="igus">Игуса</span> подломились, и он издал пронзительный крик боли. Из-за голенища сапога <span class="interactive-word" data-info="abdel">Абдель</span> выдернул <span class="interactive-word" data-info="dagger">серебряный кинжал</span>, тот, который <span class="interactive-word" data-info="gorion">Горион</span> подарил ему в день его совершеннолетия. Перерезав <span class="interactive-word" data-info="igus">Игусу</span> горло, он следил, как медленно затухает жизнь в его глазах. Улыбаясь этому зрелищу, он знал, что <span class="interactive-word" data-info="gorion">Горион</span> не одобрил бы это. Только сейчас <span class="interactive-word" data-info="abdel">Абдель</span> понял, что его отец продолжал сражаться. Вдруг из теней выступил человек с тяжелым арбалетом, его темные глаза прищурены – утреннее солнце светило ему в лицо. Новая кожаная куртка скрипела при каждом движении. Рыжие волосы растрепал утренний ветерок. Он медленно навел свое оружие на <span class="interactive-word" data-info="gorion">Гориона</span>.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> закричал, – «О…»</p>
+                        <p>Арбалет выстрелил, посылая тяжелую стрелу со стальным наконечником в направлении своей жертвы.</p>
+                        <p>«…те…»</p>
+                        <p>Стрела глубоко вонзилась в глаз <span class="interactive-word" data-info="gorion">Гориона</span>.</p>
+                        <p>«…ц!»</p>
+                        <p>Еще до того как дергающееся в конвульсиях тело опустилось на гравий, <span class="interactive-word" data-info="abdel">Абдель</span> понял, что единственный отец, которого он когда-либо знал, был мертв.</p>
+                        <p>Алая пелена ярости застлала его взгляд, в ушах зазвенело, во рту появился неприятный привкус. <span class="interactive-word" data-info="abdel">Абдель</span> потерял способность ясно мыслить. Он бросился в сторону калимшита с скимитаром, оказавшегося ближайшим из двух оставшихся бандитов. Тяжелый <span class="interactive-word" data-info="dagger">серебряный кинжал</span> <span class="interactive-word" data-info="abdel">Абделя</span> яростно рассекал воздух перед ним. Калимшит ловко отпрыгнул назад и поднял своё оружие.</p>
+                        <p>Раздался лязг металла и калимшит произнес первые буквы имени одного из забытых богов, когда клинок <span class="interactive-word" data-info="abdel">Абделя</span> расколол изогнутое лезвие (две трети клинка, вращаясь в воздухе, отлетели в придорожные кусты) и калимшиту только и осталось, что следить за его полетом, и пятиться подальше от сверкающего кинжала <span class="interactive-word" data-info="abdel">Абделя</span>.</p>
+                        <p>Нога калимшита попала в колею от повозки, и он, потеряв равновесие, упал на спину, благодаря чему клинок <span class="interactive-word" data-info="abdel">Абделя</span> немного не достал до его горла.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span>, издав звериное рычание, рванулся вперед и нанес еще один удар, почувствовав дрожь, прошедшую вдоль широкого лезвия его ножа, и неожиданное сопротивление.</p>
+                        <p>Возможно, калимшит успел заметить, как его сломанная сабля последний раз отскакивает от земли, прежде чем мир закружился перед его глазами, и нечто влажное и липкое забрызгало его лицо. В его отсеченной голове может и теплилась жизнь достаточно долго для того чтобы он увидел это, но когда она и тело коснулись земли, калимшит был уже мертв.</p>
+                        <p>Арбалетчик не стал слишком долго раздумывать над тем стоит ли ему проклинать все на свете, молить о пощаде или же поддаться охватившему его ужасу. Он был далеко не самым умным человеком на Побережье Меча, но он знал, когда надо повернуться спиной к противнику и бежать, спасая свою жизнь.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span>, охваченный кровожадной яростью, догнал его и сбил с ног, после этого еще долго кромсая уже мертвое тело. И, наконец, когда перед ним лежала бесформенная груда кровоточащего мяса вперемешку с деревянными частями арбалета, <span class="interactive-word" data-info="abdel">Абдель</span>, приемный сын <span class="interactive-word" data-info="gorion">Гориона</span>, остановился и разрыдался.</p>
+                        <hr class="section-divider">
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> торговал своими способностями опытного бойца вдоль всего Побережья Меча на протяжении нескольких лет. И последние десять дней он охранял торговый караван, путешествующий из Врат Балдура в библиотеку <span class="interactive-word" data-info="candlekeep">Кэндлкипа</span>. Массивные стены монастыря были местом, где он провел свое детство, единственным, которое он и вправду мог назвать своим домом. <span class="interactive-word" data-info="gorion">Горион</span> был добрым, но строгим монахом, вырастившим <span class="interactive-word" data-info="abdel">Абделя</span> в поклонении Торму, богу храбрости и безрассудства, и пытавшимся привить приёмному сыну любовь к письму, истории и традициям Фаэруна.</p>
+                        <p>Юноша проводил много времени за учебой, но его мысли всегда бродили по неизведанным дорогам, и вскоре оба, он и его приемный отец, поняли, что <span class="interactive-word" data-info="abdel">Абдель</span> никогда не будет жить жизнью монаха, заточенным в тесной келье, собирая и храня знания других. Он сам хотел искать знания, испытать все на собственном опыте, и все это было найдено во внешнем мире за стенами <span class="interactive-word" data-info="candlekeep">Кэндлкипа</span>.</p>
+                        <p>Казалось, что <span class="interactive-word" data-info="gorion">Горион</span> боялся стремления <span class="interactive-word" data-info="abdel">Абделя</span> к сражениям и убийствам, но было похоже, что он полностью понимает юношу. Монах словно и ожидал этого от него, хотя и не мог смириться с ними.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> не имел ничего общего с человеком, заменившим ему отца, и это похоже не удивляло никого из тех с кем он был знаком. <span class="interactive-word" data-info="gorion">Горион</span> был слаб телом, педантичен и непреклонен. <span class="interactive-word" data-info="abdel">Абдель</span> же обладал выдающимися мускулами, и длинными, черными как смоль, волосами, которые всегда двигались в такт его изящным телодвижениям. Он был гораздо выше монаха – его рост достигал почти семи футов, и весил раза в три больше его.</p>
+                        <p>Они мало общались в последние несколько лет, но когда <span class="interactive-word" data-info="abdel">Абделю</span> предложили сопровождать караван из Врат Балдура, он ухватился за этот шанс не только потому, что его кошелек был почти пуст, но и из-за того, что он и вправду вновь хотел увидеть <span class="interactive-word" data-info="gorion">Гориона</span>.</p>
+                        <p>Их встреча носила несколько странный характер. <span class="interactive-word" data-info="gorion">Горион</span> был счастлив, заметив проходящего сквозь ворота <span class="interactive-word" data-info="candlekeep">Кэндлкипа</span> сына. Возможно, <span class="interactive-word" data-info="abdel">Абдель</span> провел слишком много времени с наемниками и убийцами, но ему казалось, что <span class="interactive-word" data-info="gorion">Горион</span> был слишком рад видеть его. Они о многом разговаривали в этот первый вечер. Монах с любопытством слушал рассказы <span class="interactive-word" data-info="abdel">Абделя</span> о его сражениях и победах над жадными торговцами и орками-грабителями, или о прибрежных тавернах и воинском братстве. Однако, все же, в эту ночь, <span class="interactive-word" data-info="gorion">Горион</span> выглядел озабоченным и совсем не был похож на самого себя. У юного наемника было ощущение, что его отец хотел что-то сказать ему.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span>, как он делал это всегда, просто спросил своего отца, что у того на уме. <span class="interactive-word" data-info="gorion">Горион</span> улыбнулся и засмеялся.</p>
+                        <p>«И спрятал свое лицо среди короны звезд?» – спросил <span class="interactive-word" data-info="gorion">Горион</span>, цитируя высказывание какого-то барда.</p>
+                        <p>«Штей из Эверески?»</p>
+                        <p>«Пэкис», – поправил <span class="interactive-word" data-info="gorion">Горион</span>, – «если память не изменяет».</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> лишь кивнул, и <span class="interactive-word" data-info="gorion">Горион</span> задал ему простой вопрос, – «Не хочешь пойти со мной кое-куда?»</p>
+                        <p>Юноша глубоко вздохнул. «Я не могу остаться отец, и ты знаешь, что мне больше не нужны твои свитки и книги…»</p>
+                        <p>«Нет, нет», – засмеялся старик, – «Я не об этом. Я имел в виду за пределы <span class="interactive-word" data-info="candlekeep">Кэндлкипа</span>. В место под названием „<span class="interactive-word" data-info="friendly-arm">Дружеская Рука</span>“».</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> рассмеялся. Безусловно, он останавливался в этой придорожной гостинице при любом удобном случае, много раз находя там выгодного работодателя, прекрасное вино или женщину. Что могло там понадобиться его отцу, он даже не мог предположить.</p>
+                        <p>«Там двое людей… с которыми я должен встретиться», – сказал <span class="interactive-word" data-info="gorion">Горион</span>, – «А дорога слишком опасна».</p>
+                        <p>«Это связано с моими родителями… с моей матерью?» – спросил <span class="interactive-word" data-info="abdel">Абдель</span>, хотя и сам не знал почему, и попытался остановить свои слова, когда они слетали с его губ.</p>
+                        <p>Реакция <span class="interactive-word" data-info="gorion">Гориона</span> была такой же, как и всегда, когда <span class="interactive-word" data-info="abdel">Абдель</span> заговаривал о своих отце и матери, которых он никогда не знал. Старого монаха огорчали подобные разговоры.</p>
+                        <p>«Нет», – ответил <span class="interactive-word" data-info="gorion">Горион</span>. Затем последовало длинное, напряженное, неловкое молчание, и он произнес, – «Не твоей… не твоей матерью».</p>
+                        <p>Он хотел пойти в «<span class="interactive-word" data-info="friendly-arm">Дружескую Руку</span>», чтобы встретить каких-то людей, у которых была информация для него, вот и все. Жизнь <span class="interactive-word" data-info="gorion">Гориона</span> заключалась в получении информации, так что <span class="interactive-word" data-info="abdel">Абдель</span> не был особенно удивлен подобной просьбой. Он согласился, к тому же и сам намеревался направиться в «<span class="interactive-word" data-info="friendly-arm">Дружескую Руку</span>». Он будет рад слегка уменьшить скорость своего путешествия, если отец составит ему компанию.</p>
+                        <p>Итак, в первый раз вместе они покинули <span class="interactive-word" data-info="candlekeep">Кэндлкип</span> на следующее утро и шли по Побережному Пути, пока не наткнулись на банду головорезов.</p>
+                        <hr class="section-divider">
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> кинулся к своему приемному отцу, когда тот неожиданно подал признаки жизни.</p>
+                        <p>Это был мучительный, булькающий вздох. <span class="interactive-word" data-info="abdel">Абдель</span> пополз к нему, стараясь не обращать внимания на рану в боку, пульсирующую невыносимой болью, так что он едва не терял сознание. Юноша попытался сказать, «Отец», или еще что-нибудь, но слова застряли в его горле, пока не вызвали приступ мучительного кашля.</p>
+                        <p>Единственный оставшийся глаз отца слепо вращался во все стороны, а его левая рука теребила мешочек на поясе. Правая рука дергалась от болезненных спазмов, хватая гравий в попытке прогнать боль. «Шахта…» – произнес <span class="interactive-word" data-info="gorion">Горион</span>.</p>
+                        <p>«Да», – произнес <span class="interactive-word" data-info="abdel">Абдель</span>, и его горло опять заложило, а глаза наполнились слезами при виде умирающего отца.</p>
+                        <p>«Останови их», – сказал <span class="interactive-word" data-info="gorion">Горион</span>, невероятно спокойным голосом. Затем он произнес еще что-то, но <span class="interactive-word" data-info="abdel">Абдель</span> не смог разобрать слов.</p>
+                        <p>Рука старого монаха поднялась вверх, и <span class="interactive-word" data-info="abdel">Абдель</span> понял, что тот работает над заклинанием. <span class="interactive-word" data-info="gorion">Горион</span> резко дотронулся до него, но это было не простое прикосновение. Волна тепла обдала живот <span class="interactive-word" data-info="abdel">Абделя</span>, и боль от раны внезапно утихла. <span class="interactive-word" data-info="gorion">Горион</span> сделал долгий, болезненный выдох, и <span class="interactive-word" data-info="abdel">Абдель</span>, у которого рана на боку закрылась и он был почти здоров, произнес, – «А теперь себя».</p>
+                        <p>Но <span class="interactive-word" data-info="gorion">Горион</span> не начал читать нового заклинания. «Это было последнее», – прохрипел монах.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> был вне себя от злости на своего приемного отца, потратившего впустую свое последнее лечебное заклинание. «Ты умираешь», – все, что он смог произнести.</p>
+                        <p>«Останови войну… Я не…»</p>
+                        <p>Тело <span class="interactive-word" data-info="gorion">Гориона</span> сотряс приступ неудержимого кашля и его левая рука внезапно протянулась к <span class="interactive-word" data-info="abdel">Абделю</span>, заставив того вздрогнуть. В ней <span class="interactive-word" data-info="gorion">Горион</span> держал рваный клочок пергамента, и затем второй рукой он выдернул оперенный дротик из своего глаза. Пергамент окропился кровью. <span class="interactive-word" data-info="abdel">Абдель</span> ухватил руку <span class="interactive-word" data-info="gorion">Гориона</span> и поднес ее к пергаменту.</p>
+                        <p>«Я заберу тебя назад в <span class="interactive-word" data-info="candlekeep">Кэндлкип</span>», – сказал <span class="interactive-word" data-info="abdel">Абдель</span>, поднимая его на руки.</p>
+                        <p>«Нет», – остановил его монах. – «Нет времени. Оставь меня… вернешься за мной…»</p>
+                        <p>Тело <span class="interactive-word" data-info="gorion">Гориона</span> сотрясла судорога, и <span class="interactive-word" data-info="abdel">Абдель</span> едва удержался, чтобы не закричать.</p>
+                        <p>«Твой отец…», – прокашлял он. Из единственного глаза <span class="interactive-word" data-info="gorion">Гориона</span> скатилась слеза и, прежде чем он сделал свой последний выдох и его глаз закатился, он успел произнести, – «Халид и Джахей…»</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> закричал над мертвым телом. Без раздумий наемник взял пергамент в свои руки. Он еще долго сидел на дороге, окруженный смертью и криками воронов, пока наконец не встал, и начал готовить могилу своему отцу.</p>
+                    </div>
+                    <div class="reading-stats">
+                        <div class="stats-grid">
+                            <div class="stat"><div class="stat-number" id="chapter1Words">0</div><div class="stat-label">слов</div></div>
+                            <div class="stat"><div class="stat-number" id="chapter1Time">0:00</div><div class="stat-label">времени</div></div>
+                            <div class="stat"><div class="stat-number" id="chapter1Interactives">0/14</div><div class="stat-label">интерактивов</div></div>
+                            <div class="stat"><div class="stat-number" id="chapter1Completion">0%</div><div class="stat-label">завершено</div></div>
+                        </div>
+                    </div>
+                    <div class="chapter-navigation">
+                        <div class="nav-chapter"><span class="nav-direction">Вы в начале</span><span class="nav-chapter-title">Начало истории</span></div>
+                        <div class="nav-chapter"><span class="nav-direction">Продолжение истории</span><a href="#chapter-2" class="nav-chapter-title" id="goToChapter2">Глава 2: Кэндлкип и Саревок <i class="fas fa-arrow-right"></i></a></div>
+                    </div>
+                    <div class="home-button-container">
+                        <a href="index.html" class="home-button">На главную</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ГЛАВА 2 (полный текст) -->
+            <div class="chapter" id="chapter-2">
+                <div class="content-container">
+                    <header class="chapter-header">
+                        <div class="chapter-number">Глава вторая</div>
+                        <h1 class="chapter-title-main">Кэндлкип и Саревок</h1>
+                        <div class="chapter-meta">
+                            <div class="meta-item"><i class="fas fa-map-marker-alt"></i><span>Кэндлкип → Врата</span></div>
+                            <div class="meta-item"><i class="fas fa-hourglass-half"></i><span>~20 минут</span></div>
+                            <div class="meta-item"><i class="fas fa-comments"></i><span>Диалоги с ветвлением</span></div>
+                        </div>
+                    </header>
+                    <div class="book-text" id="bookTextChapter2">
+                        <p><span class="drop-cap">Т</span>амоко не видела того, что видел ее любовник, когда смотрел в пустую рамку. Возможно, раньше там была картина, возможно посеребрённое зеркало, но теперь это была просто рамка, подвешенная на маленьких медных цепями к потолку личных покоев <span class="interactive-word" data-info="sarevok">Саревока</span>. Иногда он пялился на эту вещь в течение многих часов, бормоча проклятие или насмешки самому себе или переписывая дорожные заметки в дорогую записную книжку, переплетённую в инкрустированную драгоценными камнями кожу. <span class="interactive-word" data-info="tamoko">Тамоко</span> не умела читать на языке Фаэруна, который с её точки зрения был неудобен даже по сравнению с замысловатыми письменами ее родной Козакуры, так что она понятия не имела о том, что там он писал. Она только знала, что <span class="interactive-word" data-info="sarevok">Саревок</span> видел многое из того, что видели его пешки – а пешек у него было много.</p>
+                        <p>Она с ногами забралась в мягкую, покрытую шелком кровать шириной в восемь футов, которая была прямо таки предназначена для медитаций. Но что-то кололо шею, и это мешало ей.</p>
+                        <p>Гладкий шелк черной пижамы <span class="interactive-word" data-info="tamoko">Тамоко</span> зашуршал, соприкасаясь с шелком кровати, и заставил покрыться гусиной кожей ее тонкие, сильные руки. Она была маленькой женщиной, ростом не более пять футов, с гладкой кожей избалованной леди и силой берсеркера. Жизнь полная постоянных тренировок сделала ее тем, кем она и была в действительности: убийцей в полном смысле этого слова.</p>
+                        <p>Она не потрудилась закрыть глаза, но прижала язык к нёбу и сконцентрировалась на дыхании и на течении крови, быстро бегущей по венам.</p>
+                        <p>Комната была темна и воздух тих, а это были две вещи, которые обычно помогали ей сосредоточиться, но сегодня это не помогало. Сегодня воздух в личных покоях <span class="interactive-word" data-info="sarevok">Саревока</span>, глубоко спрятанных в комплексе комнат, которые мало кто видел, внушал ощущение тяжести и смерти. Устойчивый оранжевый свет канделябров, немного мерцающий из-за легкого сквозняка, заставил ее моргнуть. Влага заставила прилипнуть шелковые одежды к её скромным формам.</p>
+                        <p>Минуты шли, а она продолжала усиленно медитировать. Когда <span class="interactive-word" data-info="sarevok">Саревок</span> смотрел на такие медитации и выглядел разочарованно (как сейчас, например), это обычно означало, что он собирался поручить ей убить кого-нибудь, так что она сочла нужным получше сосредоточиться.</p>
+                        <p>«Мой брат», – внезапно сказал <span class="interactive-word" data-info="sarevok">Саревок</span>, настолько внезапно, что менее тренированный асассин наверняка бы вздрогнул, но не <span class="interactive-word" data-info="tamoko">Тамоко</span>, – «он в пути».</p>
+                        <p>«Твой брат?» – быстро переспросила она. <span class="interactive-word" data-info="sarevok">Саревок</span> выдержал долгую и тревожную паузу, прежде чем обернуться.</p>
+                        <p>«Да, у меня есть, по крайней мере, один брат», – произнес <span class="interactive-word" data-info="sarevok">Саревок</span> голосом, о котором она часто думала – был ли он чарующим или нет…</p>
+                        <p>Холод прошел по её спине, заставив ее рассердиться на себя. Было что-то в <span class="interactive-word" data-info="sarevok">Саревоке</span>, она была в этом уверена, чего ей следовало опасаться. Он не был обычным мужчиной и не был обычным человеком, это было несомненно. Даже варвары Фаэруна были более похожи на обычных людей, чем <span class="interactive-word" data-info="sarevok">Саревок</span>. Она понятия не имела, что он представляет собой, но ей это нравилось. Мощь туманом витала вокруг него подобно тому, как вокруг женщин Фаэруна витал аромат духов. Она могла представить его погруженным в неё. Он был решительным и уверенным в себе, независящим от прихотей богов, ему было не свойственно действовать вслепую или по ребяческим причинам, так же как и гоняться за металлическими дисками солнечного цвета. <span class="interactive-word" data-info="sarevok">Саревок</span> хотел и власти и мощи и ещё много чего. <span class="interactive-word" data-info="tamoko">Тамоко</span> часто чувствовала страх в его присутствии, но сейчас не могла не восхищаться им. Факт оставался фактом, когда они были вместе, в темноте, ни чем не разделенные, даже тогда он говорил ей только то, что ей необходимо было знать, и он никогда не хотел, чтобы она знала слишком много. Он контролировал себя всегда.</p>
+                        <p>«Какова будет природа его смерти?» – она спросила, подразумевая две вещи: во-первых, то, что она поняла, что должна убить и что она была достаточно предана, чтобы не спрашивать о причинах.</p>
+                        <p><span class="interactive-word" data-info="sarevok">Саревок</span> рассмеялся и звук его смеха заставил <span class="interactive-word" data-info="tamoko">Тамоко</span> улыбнуться – совсем не потому что его смех был очень приятным, а как раз по обратной причине. Действительно, он никак не мог быть простым человеком.</p>
+                        <p>«Тогда он будет жить?» – заключила она.</p>
+                        <p><span class="interactive-word" data-info="sarevok">Саревок</span>, продолжая улыбаться своей внушающей ужас улыбкой, наклонился вперед, затем скользнул на кровать, медленно приближаясь к ней. В течении одного удара сердца она хотела отодвинуться в обратном направлении, избегая твердых, сильных, властных объятий приближающегося мужчины, но это было реакцией ее разума. Тело же предпочло действовать по-другому.</p>
+                        <p>Они легко скользнули друг к другу, их соприкосновение было страстным и полным опасности, которая тянула ее к нему, заставляла возвращаться и в итоге сделала его рабом. Она убила бы для него десять, двенадцать, пятнадцать раз – могла вообще позволить себе сбиться со счета – и легко убить еще сто, если он будет смотреть на нее так как сейчас, держать ее так как сейчас, хотя бы еще один раз.</p>
+                        <p>«Этот», – дохнул он ей в ухо – звук казался еще горячее, чем воздух – «поживет ещё… какое-то время».</p>
+                        <p>Он внезапно оттолкнул её. У <span class="interactive-word" data-info="tamoko">Тамоко</span> даже приоткрылся рот от удивления. В основном она достаточно хорошо владела собой и попыталась не покраснеть из-за этого, но мерцание в глазах <span class="interactive-word" data-info="sarevok">Саревока</span> сказало ей, что он заметил. <span class="interactive-word" data-info="sarevok">Саревок</span> всегда все замечал.</p>
+                        <p>«Два Зентарима», – сказал он ей, – «будут жить какое-то время, но только не долго. Я доставлю их из Нешкеля».</p>
+                        <p>«Они будут полезны для тебя», – ответила <span class="interactive-word" data-info="tamoko">Тамоко</span>, ее голос прозвучал как детский на фоне его голоса – «так что они должны умереть быстро».</p>
+                        <p><span class="interactive-word" data-info="sarevok">Саревок</span> засмеялся снова, и <span class="interactive-word" data-info="tamoko">Тамоко</span> пришлось немало потрудиться, чтобы подавить дрожь. То, что она почувствовала, на сей раз, уже не было просто волнением.</p>
+                        <p>«Давайте будем избегать поспешных решений, дорогая девушка», – сказал он. – «Они имеют особенность подводить меня».</p>
+                        <div class="map-container" data-interactive="map">
+                            <h3 class="map-title">Путь из Кэндлкипа</h3>
+                            <div class="map-path">
+                                <div class="map-location" data-location="candlekeep"><div class="location-marker"><i class="fas fa-book"></i></div><div>Кэндлкип</div></div>
+                                <div class="map-location" data-location="friendly-arm"><div class="location-marker"><i class="fas fa-handshake"></i></div><div>Дружеская Рука</div></div>
+                                <div class="map-location" data-location="baldurs-gate"><div class="location-marker"><i class="fas fa-city"></i></div><div>Врата Балдура</div></div>
+                            </div>
+                            <div class="info-note"><i class="fas fa-info-circle"></i> Нажмите на локацию для подробной информации</div>
+                        </div>
+                        <div class="interactive-element character-portrait" data-interactive="sarevok">
+                            <div class="character-image"><i class="fas fa-crown"></i></div>
+                            <div class="character-info">
+                                <h3 class="character-name">Саревок</h3>
+                                <div class="character-title">Мастер Железного Трона</div>
+                                <p class="character-description">Харизматичный лидер, скрывающий своё истинное происхождение. Стратег и манипулятор, строящий империю на крови и интригах. Его планы простираются далеко за пределы Балдурских Врат. Сын Баала, жаждущий войны.</p>
+                            </div>
+                        </div>
+                        <div class="dialogue" data-interactive="dialogue2">
+                            <div class="dialogue-line"><div class="speaker">САРЕВОК</div><div class="speech">Ты уверен, что он ничего не знает?</div></div>
+                            <div class="dialogue-line"><div class="speaker">ТАМОКО</div><div class="speech">Горион скрывал правду все эти годы. Мальчик верит, что он сирота.</div></div>
+                            <div class="dialogue-line"><div class="speaker">САРЕВОК</div><div class="speech">Ирония судьбы. Мой собственный брат... и он даже не подозревает.</div></div>
+                            <div class="dialogue-choices">
+                                <p style="color:var(--accent-gold);">Что ответит Тамоко?</p>
+                                <div class="choice" data-choice="ch2_1">«Но если он узнает правду...»</div>
+                                <div class="choice" data-choice="ch2_2">«План должен быть исполнен.»</div>
+                                <div class="choice" data-choice="ch2_3">«Возможно, стоит рассказать ему всё?»</div>
+                            </div>
+                        </div>
+                        <div id="reaction2" class="dialogue-line"><div class="speaker">ТАМОКО</div><div class="speech" id="reactionText2">...</div></div>
+                        <p><span class="interactive-word" data-info="gorion">Горион</span> тем временем писал письмо Эльмистеру. «Тень Баала снова нависла. Один из его детей уже вступил на тёмный путь. Другой... другой ещё не знает, кем является. Я сделал всё, что мог, чтобы защитить его. Но теперь эта обязанность падёт на него самого.»</p>
+                        <div class="dialogue" data-interactive="dialogue3">
+                            <div class="dialogue-line"><div class="speaker">САРЕВОК</div><div class="speech">Наймите лучших убийц. Мой брат не должен добраться до Врат.</div></div>
+                            <div class="dialogue-choices">
+                                <p style="color:var(--accent-gold);">Кого пошлёт Саревок?</p>
+                                <div class="choice" data-choice="ch3_1">«Отправь Кэмона и Игуса.»</div>
+                                <div class="choice" data-choice="ch3_2">«Используй доппельгангеров.»</div>
+                            </div>
+                        </div>
+                        <div id="reaction3" class="dialogue-line"><div class="speaker">САРЕВОК</div><div class="speech" id="reactionText3">...</div></div>
+                        <p>Абдель, не зная обо всём этом, уже шёл по Побережному Пути. Впереди его ждала засада.</p>
+                    </div>
+                    <div class="reading-stats">
+                        <div class="stats-grid">
+                            <div class="stat"><div class="stat-number" id="chapter2Words">0</div><div class="stat-label">слов</div></div>
+                            <div class="stat"><div class="stat-number" id="chapter2Time">0:00</div><div class="stat-label">времени</div></div>
+                            <div class="stat"><div class="stat-number" id="chapter2Interactives">0/18</div><div class="stat-label">интерактивов</div></div>
+                            <div class="stat"><div class="stat-number" id="chapter2Completion">0%</div><div class="stat-label">завершено</div></div>
+                        </div>
+                    </div>
+                    <div class="chapter-navigation">
+                        <div class="nav-chapter"><a href="#chapter-1" class="nav-chapter-title" id="goToChapter1"><i class="fas fa-arrow-left"></i> Глава 1: Бой на Побережном Пути</a></div>
+                        <div class="nav-chapter"><span class="nav-direction">Продолжение</span><a href="#chapter-3" class="nav-chapter-title" id="goToChapter3">Глава 3: Пророчество Баала <i class="fas fa-arrow-right"></i></a></div>
+                    </div>
+                    <div class="home-button-container">
+                        <a href="index.html" class="home-button">На главную</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ГЛАВА 3 (полный текст) -->
+            <div class="chapter" id="chapter-3">
+                <div class="content-container">
+                    <header class="chapter-header">
+                        <div class="chapter-number">Глава третья</div>
+                        <h1 class="chapter-title-main">Пророчество Баала</h1>
+                        <div class="chapter-meta">
+                            <div class="meta-item"><i class="fas fa-scroll"></i><span>Кэндлкип</span></div>
+                            <div class="meta-item"><i class="fas fa-hourglass-half"></i><span>~20 минут</span></div>
+                            <div class="meta-item"><i class="fas fa-crown"></i><span>Тайна происхождения</span></div>
+                        </div>
+                    </header>
+                    <div class="book-text" id="bookTextChapter3">
+                        <p><span class="drop-cap">«В</span>о дни Аватаров, когда Черный Лорд ходил по земле, он породил смертное потомство. Потомки будут разными, и добрыми и злыми, но хаос будет течь сквозь них. Когда дети Лорда Убийств достигнут совершеннолетия, они принесут опустошение странам, находящимся на Побережье Меча. Один из этих детей должен подняться над остальными и потребовать наследие отца. Этот наследник будет вершить историю Побережья Меча в течение многих столетий».</p>
+                        <p>Что за бред!</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> не мог поверить, но там было написано именно так. Лист пергамента, который его отец считал настолько важным, что крепко сжимал его в дрожащей в предсмертных конвульсиях руке, пачкая собственной кровью, был недостающей частицей информации, но… о ком? Каком-то там мертвом боге, если ссылка в пергаменте на Аватаров в Смутные Времена, когда боги ходили по земле подобно людям и так же как и люди умерли там, была правдой.</p>
+                        <p>Когда он начал читать это в первый раз, он был уверен, что это что-то личное, какой-то секрет, который его отец скрывал от него. Когда он только открыл пергамент и поднял заплаканные глаза к серому небу, у него появилась мысль, что там, должно быть, написано о его матери; возможно записка от нее или письмо, которое она написала своему маленькому сыну перед смертью или перед тем как бросила его или отослала или продала или еще что-нибудь еще – что-нибудь, что хотя бы отчасти объяснит, почему он никогда не видел её.</p>
+                        <p>Но ничего этого там не было, только отдельные слова, которые формировали какое-то пророчество, которое может сбыться, а может и не сбыться, но <span class="interactive-word" data-info="abdel">Абдель</span> был уверен, что не имеет никакого отношения ко всему этому.</p>
+                        <p>«Чему быть, того не миновать старик», – сказал <span class="interactive-word" data-info="abdel">Абдель</span>, укладывая тело монаха в неглубокую могилу, – «Ты прожил достаточно долго, чтобы понять это. А вот мне, наверное, это не удастся». Ему захотелось сказать ещё что-нибудь. Он заглянул и в свой и разум и в сердце, пытаясь вспомнить какую-нибудь молитву, чтобы прочитать над могилой и ещё хотя бы строчку из стихотворения, наиболее любимого <span class="interactive-word" data-info="gorion">Горионом</span>, себе на память. Он изо всех сил пытался найти хоть какие-нибудь слова, но не нашел ничего.</p>
+                        <p>Начался дождь. Потоки воды понемногу смывали грязь с одежды <span class="interactive-word" data-info="abdel">Абделя</span>, но он не обращал не это внимания. Когда могила была закопана, юноша выпрямился в полный рост и подставил лицо под холодные капли. Он провел рукой по своим густым черным волосам и закрыл глаза, позволяя дождю смыть грязь и кровь.</p>
+                        <p>Его отец позаботился о его ране. Она была глубокой, но теперь почти исцелилась. Впрочем, тупая боль все еще чувствовалась.</p>
+                        <p>Но душевная рана осталась. Он не мог жить ней на сердце. Его отец умер от рук бандитов-наёмников. Кто – то заплатил, чтобы его убили, и вероятно хорошо заплатил. Это был бизнес. Вот только дело оказалось не выполненным – <span class="interactive-word" data-info="abdel">Абдель</span> остался жив. И теперь ему самому придется завершить его – найти убийц.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span>, сын <span class="interactive-word" data-info="gorion">Гориона</span>, привел в порядок свою кольчугу, почистил кожаные сапоги от грязи, слегка согнул спину, чтобы уравновесить вес большого широкого меча, который висел на его спине. Найдя палку и воткнув её в раскопанную землю, он повесил на неё крошечную серебряную рукавицу, которую его отец носил на тонкой золотой цепочке на шее. Хотя <span class="interactive-word" data-info="abdel">Абдель</span> и знал, что какой-нибудь путешественник достаточно скоро снимет её.</p>
+                        <p>«Я вернусь!» – сказал он, уходя.</p>
+                        <hr class="section-divider">
+                        <p>Невозможно было сказать, что издало тот ужасный звук, который выбил <span class="interactive-word" data-info="abdel">Абделя</span> из его беспокойного сна и насколько далеко источник звука был от него, но он вскочил на ноги немедленно.</p>
+                        <p>Похоронив своего приёмного отца, юноша постарался пройти как можно больше и теперь разбил лагерь далеко от его могилы, там, где Дорога Льва, идущая из <span class="interactive-word" data-info="candlekeep">Кэндлкипа</span> пересекается длинной, наезженной Прибрежной Дорогой. Там стоял дорожный камень. Замысловато вырезанный из сплошного гранитного блока, он был долгожданным знаком в те времена, когда он, много дней назад, видел его, возвращаясь в <span class="interactive-word" data-info="candlekeep">Кэндлкип</span>. А сейчас он был напоминанием о потере. Теперь, когда <span class="interactive-word" data-info="gorion">Гориона</span> не стало, <span class="interactive-word" data-info="abdel">Абдель</span> не был даже уверен, что теперь его вообще пустят назад в <span class="interactive-word" data-info="candlekeep">Кэндлкип</span>.</p>
+                        <p>Впрочем, теперь на размышления времени не было. Звук приближался и приближался быстро.</p>
+                        <p>Он был похож на хор разъярённых собак, соревнующихся с тысячей бардов, языки которых были отрезаны и теперь они могли только выть, хрипеть и шипеть. Звук испугал <span class="interactive-word" data-info="abdel">Абделя</span>, что было довольно редкой вещью.</p>
+                        <p>Он сдерживал себя, прячась за дорожным камнем, столь сильным было его желание рвануть куда-нибудь, подальше прямо в ночь, не разбирая дороги от страха – <span class="interactive-word" data-info="abdel">Абдель</span> предпочитал не связываться с теми, кто мог издавать такой адский шум. Но независимо оттого, что издавало все вышеперечисленные звуки, ему пришлось бороться как с собственным разумом, который подсказывал не высовываться, так и с руками, которые отчаянно чесались, норовя выхватить меч.</p>
+                        <p>Почувствовав спиной неровную и влажную поверхность камня, он понял, что снял кольчугу, когда устраивался на ночь. Ночь была темной и пасмурной после вчерашнего дождя. <span class="interactive-word" data-info="abdel">Абдель</span> прищурился, пытаясь рассмотреть в темноте то, что издавало шум, который был теперь таким громким, что у наёмника начали сильно ныть уши. Хор бессвязного вокала приближался и <span class="interactive-word" data-info="abdel">Абдель</span> сходил с ума от страха и злости.</p>
+                        <p>Сначала он увидел огромную тень, двигавшуюся как единое целое на юг через перекресток. Когда в этой сплошной массе начали проступать отдельные силуэты, <span class="interactive-word" data-info="abdel">Абдель</span> к своему ужасу понял, что эта громко бубнящая масса была сплошной ордой человекоподобных существ.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> стал дышать медленно, приоткрыв рот, чтобы не выдать себя звуком дыхания. Хотя луна завернулась в мантию облаков, и не было видно ни единой звезды, он был очень рад, что снял кольчугу. Случайные отблески на ней могли привлечь чьё-нибудь внимание и навели бы орду на мысль прогуляться в его направлении. Даже <span class="interactive-word" data-info="abdel">Абдель</span> не смог бы защититься против сплошного потока темных тел. Вдруг юноша заметил блеск стали в толпе. «У них есть мечи», – подумал он, – «они вооружены мечами». Это заставило его вспомнить, что у него в руках тоже полно предательской стали; и он тихо спрятал лезвие широкого меча за спину.</p>
+                        <p>Он затаил дыхание, услышав шелест гравия позади него, с другой стороны дорожного камня. Сжав покрепче рукоять меча, он стал судорожно рыться в памяти, вспоминая какую-нибудь молитву к Торму. Звук позади него прекратился, но он не смел высунуться из-за камня и осмотреться.</p>
+                        <p>Сосредоточив все внимание на возможном противнике позади себя, <span class="interactive-word" data-info="abdel">Абдель</span> не расслышал, как кто-то подошел слева, но смог почувствовать потенциального противника по запаху. Прежде, чем он сам понял, что делает, сын <span class="interactive-word" data-info="gorion">Гориона</span> быстро вытащил меч из-за спины и, резко крутанув запястье, нанес удар влево сверху вниз. Лезвие застряло в чем-то и, хотя <span class="interactive-word" data-info="abdel">Абдель</span> не мог видеть эту тварь в темноте, молчание подсказало, что она была убита на месте. Поток бормотания, воплей, гортанных криков, которые едва не разорвали уши <span class="interactive-word" data-info="abdel">Абделя</span> после этого, дали ему понять, что много, очень много этих существ находятся рядом и что еще хуже – они заметили его.</p>
+                        <p>Самой большой неприятностью для <span class="interactive-word" data-info="abdel">Абделя</span> была ограниченная видимость. Он различал только размытые силуэты врагов, зато орда нападавших, похоже, не испытывала никаких неудобств, связанных со зрением. Ржавые зазубренные лезвия с оглушительным шумом пытались разрубить <span class="interactive-word" data-info="abdel">Абделя</span>. Он резкими ударами отбивал одну атаку за другой, убивал одну тварь за другой, все время стараясь держаться спиной к дорожному камню.</p>
+                        <p>Наёмник наносил мечом быстрые рубящие удары, создавая перед собой стальную завесу, но иногда случайный удар прорывался сквозь его защиту. Рана в боку стала снова напоминать о себе, но он старался игнорировать её и продолжал бой. Вот он убил еще одного из этой орущей орды, но следующий, перешагнув через убитого собрата, напал на <span class="interactive-word" data-info="abdel">Абделя</span> как ни в чем ни бывало. Юноша начал понимать, этой ночью он, похоже, умрет.</p>
+                        <p>Весь разноголосый гвалт, который издавала орда, неуловимо изменился и теперь уже вся орда в полном составе, как один, развернулась и направилась на север. На север, к <span class="interactive-word" data-info="abdel">Абделю</span>.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> продолжал рубить их, скоро он весь покрылся кровью, причем не только чужой. Ему уже начало казаться, что бой идет целую вечность, как вдруг внезапная вспышка света ослепила наёмника.</p>
+                        <p>Хотя никакого грома или какого-нибудь другого шума <span class="interactive-word" data-info="abdel">Абдель</span> не услышал, он был уверен, что это молния попала в камень над его головой. Он широко открыл глаза, пытаясь рассмотреть хоть что-нибудь при таком скудном освещении, когда новая вспышка желтого пламени прилетела словно из ниоткуда. Он закричал от боли и зажмурился изо всех сил. Слезы заструились по его забрызганному кровью лицу и его оборона стала неуверенной.</p>
+                        <p>Реакция орды тварей на свет была поистине оглушительной. Всевозможные вариации громких воплей заставили <span class="interactive-word" data-info="abdel">Абделя</span> вздрогнуть. Звуки были такими, как будто где-то рядом вырезали население небольшого города. Они прекратили нападать и в синем электрическом свете, заполнившем его глаза, <span class="interactive-word" data-info="abdel">Абдель</span> увидел то, отчего у него по спине побежали крупные мурашки – орду фиолетовых гуманоидов с кожей болезненного цвета, покрывавшей упругие мускулы, и искаженными львиными головами с черными, как будто проволочными, гривами – в свете, который все еще ярко горел, не выделял жара, над головой <span class="interactive-word" data-info="abdel">Абделя</span>.</p>
+                        <p>Обессиленный <span class="interactive-word" data-info="abdel">Абдель</span> осел на колени, камень оцарапал ему спину сквозь его тонкую рубашку. Он задыхался, с трудом хватая ртом воздух, и его меч, казалось, стал весить тысячу фунтов.</p>
+                        <p>«Хватит», – сказал пронзительный, грубый голос, – «ты может остановить это проклятое свечение».</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> вознамерился вскочить на ноги и встать в защитную позицию, но у него просто не хватило на это сил. Так что он решил пождать пока тот, кто произнес эти слова не подойдет достаточно близко, что бы можно было выпотрошить его, не вставая.</p>
+                        <p>«Этот, кажется, сможет уйти на своих двоих, так?» – спросил другой голос. – «Пойдем, взглянем на нашего нового друга».</p>
+                        <p>Послышались звуки шагов двоих незнакомцев, огибавших камень, и <span class="interactive-word" data-info="abdel">Абдель</span> ухитрился встать, чтобы достойно встретить их, хотя он все еще тяжело дышал. Он зажмурился, держа свой меч перед собой обеими руками. Потом открыл глаза и посмотрел вниз. Он увидел, в свете небольшой фиолетовой вспышки, голые, широкие ноги, покрытые густыми, вьющимися красными волосами. Ботинки, стоявшие рядом с этими ногами, были сделаны из блестящей черной кожи.</p>
+                        <p>«Ну, как ты, в порядке, парень?» – хихикая, спросил один из подошедших.</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> устало улыбнулся. Он, в общем-то, не чувствовал, что с ним все в порядке, но решил надеяться на лучшее.</p>
+                        <p>«Это – второй раз за день», – сказал <span class="interactive-word" data-info="abdel">Абдель</span>, моргая слезящимися глазами, пытаясь вернуть себе зрение, – когда мне пришлось бороться за свою жизнь. Вы, надеюсь, не намерены заставить меня проделывать это еще и в третий раз?»</p>
+                        <p>«Ха!» – воскликнул тот, у которого ноги были покрыты густой растительностью – <span class="interactive-word" data-info="abdel">Абдель</span> теперь увидел, что это был халфлинг, – «Да не собираемся мы тебя трогать, парень».</p>
+                        <p>«Ни за что не станем», – сказал другой, высокий, худой человек, одетый в черную робу, – «Будь спокоен на этот счет».</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> стал изучать этих двух непривлекательных с виду спасателей. Халфлинг был необычен для своей расы, хотя и был столь же низким, коренастым и имел такой же здоровый цвет лица, как и все представители его расы. У него была одна особенность, которую даже <span class="interactive-word" data-info="abdel">Абдель</span>, видевший очень много наемников, воров, жуликов и разбойников видел не часто у представителей таких профессий, то есть хромота. На нем была коричневая кожаная броня, защищавшая жизненно важные части тела, но не мешавшая двигать руками. Длинный меч превосходной работы, внушительное оружие для такого коротышки как он, висел сбоку в золотых филигранных ножнах. Халфлинг сморщил свой нос – пуговку и улыбнулся изумленному взгляду <span class="interactive-word" data-info="abdel">Абделя</span>.</p>
+                        <p>«Приветствую тебя, юноша», – сказал он со странным акцентом, возможно, характерным для… Уотердипа? Впрочем, неважно какого города, <span class="interactive-word" data-info="abdel">Абдель</span> был уверен, что такой акцент необычен для халфлинга, – «Меня зовут Монтарон, а это мой спутник – Кзар… это он организовал тот божественный спасительный свет, чтобы прервать маленькую вечеринку, на которую тебя занесло».</p>
+                        <p><span class="interactive-word" data-info="abdel">Абдель</span> кивнул халфлингу и переключил внимание на человека. Тот, кого отрекомендовали как Кзара, был высоким, худым и раздражительным. Его лицо продолжало двигаться, как будто целая куча червей двигалась у него под кожей, и рот постоянно находился в движении, как будто человек все время тихо говорил с собой. Время от времени он яростно дергал головой из стороны в сторону, словно пытаясь отогнать от себя несуществующую муху.</p>
+                        <p>«Гибберлинги», – произнёс человек, – «шумные, как всегда», – судорога, пробежавшая по его лицу, заставила его сделать паузу, – «и большие любители яркого света, как всегда».</p>
+                        <p>«Гибберлинги?» – повторил <span class="interactive-word" data-info="abdel">Абдель</span>, догадываясь, что это название тварей из орды, атаковавшей его. Подходящее название для тех, кто способен на такие сомнительные достижения в области вокала.</p>
+                        <p>«А можно узнать, кто ты такой?» – поинтересовался халфлинг.</p>
+                        <p>«<span class="interactive-word" data-info="abdel">Абдель</span>», – сказал он, перекладывая меч в левую руку и протягивая ему правую, – «Я – <span class="interactive-word" data-info="abdel">Абдель</span> … сын <span class="interactive-word" data-info="gorion">Гориона</span>».</p>
+                        <p>Монтарон взял руку <span class="interactive-word" data-info="abdel">Абделя</span> и крепко пожал её. Он слегка ухмыльнулся, как будто вспомнил что-то смешное. Кзар нервно потер своё лицо, рассеянно проводя рукой по линиям татуировки, которые подобно маске окружали его глаза. Когда халфлинг отпустил руку <span class="interactive-word" data-info="abdel">Абделя</span>, тот протянул открытую ладонь Кзару, но человек резко отдернулся и отошел в сторону.</p>
+                        <p>«Ты должен извинить моего друга», – сказал халфлинг, кивнув в сторону Кзара, – «может он и не выглядит дружелюбно, но он никогда не бросает своих, если возникают неприятности».</p>
+                        <p><span class="interactive-word" data-info="abdel">Абделя</span>, впрочем, его внешний вид не волновал. Этот Кзар был странным, но <span class="interactive-word" data-info="abdel">Абдель</span> видел и более странных.</p>
+                        <p>«Я, кажется, должен поблагодарить вас», – сказал <span class="interactive-word" data-info="abdel">Абдель</span> халфлингу.</p>
+                        <p>«Да, я тоже так думаю», – хихикнул Монтарон, – «если ты хорошо воспитан. Я, правда, себя таковым не считаю и не жду этого от других. По этой дороге мы так просто не пройдем. Так что мы можем предоставить тебе шанс оказать нам ответную услугу».</p>
+                        <p>«Я направляюсь в <span class="interactive-word" data-info="friendly-arm">Дружественную Руку</span>», – сказал <span class="interactive-word" data-info="abdel">Абдель</span>, поднимая брови в ожидании ответа.</p>
+                        <p>Кзар хрюкнул, а Монтарон только продолжал безучастно улыбаться.</p>
+                        <p>«Ты нашел бы больше работы в Нешкеле», – сказал халфлинг.</p>
+                        <p>«В Нешкеле?»</p>
+                        <p>«Ага…» – начал Монтарон, и тут снова стало темно.</p>
+                        <p>Волшебный свет внезапно исчез, и казалось, забрал звук отступавшей орды гуманоидов с собой.</p>
+                        <p>«Благодарение Повелителю Трёх Корон», – сказал Монтарон голосом, полным радостного удаления, – «я уже начал думать, что он никогда не исчезнет. Все вокруг лучше видно в темноте, разве не так, <span class="interactive-word" data-info="abdel">Абдель</span>?»</p>
+                        <p>Наемник только моргал, пытаясь привыкнуть к внезапной смене освещения.</p>
+                        <p>«Так вот», – продолжил Монтарон, – «есть подходящая работа в Нешкеле».</p>
+                        <p>«У меня дела в „<span class="interactive-word" data-info="friendly-arm">Дружественной Руке</span>“.</p>
+                        <p>«Так тебе что, не нужна работа, что ли?»</p>
+                        <p><span class="interactive-word" data-info="abdel">Абделю</span> была, в общем-то, очень нужна работа, но были данные обещания, и был этот Кхалид и другие, ожидавшие <span class="interactive-word" data-info="gorion">Гориона</span> в <span class="interactive-word" data-info="friendly-arm">Дружественной Руке</span>. Придорожная гостиница была трех дней хода на север, а Нешкель был в полных десяти днях хода в прямо противоположном направлении.</p>
+                        <p>«Что за работа?» – спросил <span class="interactive-word" data-info="abdel">Абдель</span>.</p>
+                        <p>«Это та работа, которой, как я думаю, ты занимаешься постоянно», – сказал халфлинг, – «причем попотеть там придется изрядно. Исходя из того, что я слышал, там какие-то проблемы с тамошними шахтами».</p>
+                        <p>«Сначала я должен заглянуть в <span class="interactive-word" data-info="friendly-arm">Дружественную Руку</span>», – решительно сказал <span class="interactive-word" data-info="abdel">Абдель</span>, – «там люди, которые меня ждут, но мне очень нужна работа».</p>
+                        <p>«Значит, сначала придорожная гостиница, так?» – спокойно спросил Кзар, и в темноте <span class="interactive-word" data-info="abdel">Абдель</span> не смог разглядеть к кому обратился волшебник.</p>
+                        <p>«Да, сначала <span class="interactive-word" data-info="friendly-arm">Дружественная Рука</span>, потом Нешкель. В любом случае я предпочитаю смотреть сны в настоящей кровати», – задумчиво ответил Монтарон.</p>
+                    </div>
+                    <div class="reading-stats">
+                        <div class="stats-grid">
+                            <div class="stat"><div class="stat-number" id="chapter3Words">0</div><div class="stat-label">слов</div></div>
+                            <div class="stat"><div class="stat-number" id="chapter3Time">0:00</div><div class="stat-label">времени</div></div>
+                            <div class="stat"><div class="stat-number" id="chapter3Interactives">0/15</div><div class="stat-label">интерактивов</div></div>
+                            <div class="stat"><div class="stat-number" id="chapter3Completion">0%</div><div class="stat-label">завершено</div></div>
+                        </div>
+                    </div>
+                    <div class="chapter-navigation">
+                        <div class="nav-chapter"><a href="#chapter-2" class="nav-chapter-title" id="goToChapter2back"><i class="fas fa-arrow-left"></i> Глава 2: Кэндлкип и Саревок</a></div>
+                        <div class="nav-chapter"><span class="nav-chapter-title">Глава 4: Заговор раскрыт</span></div>
+                    </div>
+                    <div class="home-button-container">
+                        <a href="index.html" class="home-button">На главную</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="popup-overlay" id="popupOverlay"></div>
+    <div class="popup" id="characterPopup"><button class="popup-close" id="closePopup">&times;</button><div class="popup-content" id="popupContent"></div></div>
+    <div class="popup-spoiler-overlay" id="popupSpoilerOverlay"></div>
+    <div class="popup-spoiler" id="spoilerPopup">
+        <button class="popup-close" id="closeSpoilerPopup">&times;</button>
+        <div class="popup-content" id="spoilerPopupContent">
+            <p>Это спойлер, содержащий информацию о будущих событиях. Нажмите на него ещё раз, чтобы скрыть.</p>
+            <button class="btn-popup" id="dontShowSpoilerAgain">Не показывать далее</button>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            // частицы
+            function createParticles(){
+                const c = document.getElementById('particles');
+                if(!c) return;
+                for(let i=0;i<60;i++){
+                    let p = document.createElement('div');
+                    p.className='particle';
+                    let s = Math.random()*5+2;
+                    p.style.width=`${s}px`;
+                    p.style.height=`${s}px`;
+                    p.style.left=`${Math.random()*100}%`;
+                    p.style.top=`${Math.random()*100}%`;
+                    p.style.animationDuration=`${12+Math.random()*25}s`;
+                    p.style.animationDelay=`${Math.random()*10}s`;
+                    c.appendChild(p);
+                }
+            }
+            createParticles();
+
+            // спойлеры
+            let spoilerPreference = localStorage.getItem('noSpoilerPopup') === 'true';
+            const spoilerPopup = document.getElementById('spoilerPopup');
+            const spoilerOverlay = document.getElementById('popupSpoilerOverlay');
+            document.getElementById('closeSpoilerPopup').onclick = () => {
+                spoilerPopup.classList.remove('active');
+                spoilerOverlay.classList.remove('active');
+            };
+            document.getElementById('dontShowSpoilerAgain').onclick = () => {
+                localStorage.setItem('noSpoilerPopup', 'true');
+                spoilerPreference = true;
+                spoilerPopup.classList.remove('active');
+                spoilerOverlay.classList.remove('active');
+            };
+            function initSpoilers(){
+                document.querySelectorAll('.spoiler').forEach(el=>{
+                    el.addEventListener('click',(e)=>{
+                        e.stopPropagation();
+                        if(el.classList.contains('revealed')){
+                            el.innerText = 'спойлер';
+                            el.classList.remove('revealed');
+                        } else {
+                            if(!spoilerPreference){
+                                spoilerPopup.classList.add('active');
+                                spoilerOverlay.classList.add('active');
+                            }
+                            const type = el.getAttribute('data-spoiler');
+                            let text = '';
+                            if(type==='gorion-death') text = 'Горион погибает от стрелы арбалетчика, нанятого Железным Троном. Его последние слова откроют Абделю правду.';
+                            else if(type==='gorion-letter') text = 'Письмо Гориона раскрывает, что Абдель — сын Баала, а его брат Саревок — лидер Железного Трона.';
+                            else if(type==='sarevok-plan') text = 'Саревок планирует спровоцировать войну между Вратами Балдура и Эмном, чтобы возродить отца в крови убийств.';
+                            else if(type==='baal-prophecy') text = 'Пророчество сбудется: один из детей Баала принесёт опустошение Побережью Меча. Абдель должен остановить брата.';
+                            else if(type==='montaron-betray') text = 'Монтарон окажется агентом Железного Трона, но позже будет убит Саревоком.';
+                            else if(type==='gorion-letter2') text = 'Письмо Гориона предупреждает Эльмистера о детях Баала и просит помощи для Абделя.';
+                            else text = 'Дальнейшие события раскроют эту тайну.';
+                            el.innerText = text;
+                            el.classList.add('revealed');
+                        }
+                    });
+                });
+            }
+            initSpoilers();
+
+            // BookReader
+            class BookReader {
+                constructor(){
+                    this.currentChapter = 1;
+                    this.totalChapters = 3;
+                    this.interactivesFound = new Set();
+                    this.totalInteractives = {1:14, 2:18, 3:15};
+                    this.chapterStartTime = Date.now();
+                    this.wordCounts = {1:0,2:0,3:0};
+                    this.chapterProgress = {1:0,2:0,3:0};
+                    this.maxProgress = {1:0,2:0,3:0};
+                    this.textContainer = null;
+                    this.init();
+                }
+                init(){
+                    this.setupNavigation();
+                    this.setupInteractives();
+                    this.setupProgressTracking();
+                    this.updateUI();
+                    this.loadProgress();
+                    setTimeout(()=>this.updateReadingProgress(), 100);
+                }
+                setupNavigation(){
+                    document.getElementById('prevChapter').onclick = () => { if(this.currentChapter>1) this.switchChapter(this.currentChapter-1); };
+                    document.getElementById('nextChapter').onclick = () => { if(this.currentChapter<this.totalChapters) this.switchChapter(this.currentChapter+1); };
+                    document.getElementById('goToChapter1').onclick = (e) => { e.preventDefault(); this.switchChapter(1); };
+                    document.getElementById('goToChapter2').onclick = (e) => { e.preventDefault(); this.switchChapter(2); };
+                    document.getElementById('goToChapter3').onclick = (e) => { e.preventDefault(); this.switchChapter(3); };
+                    document.getElementById('goToChapter2back').onclick = (e) => { e.preventDefault(); this.switchChapter(2); };
+                    document.getElementById('closePopup').onclick = () => this.closePopup();
+                    document.getElementById('popupOverlay').onclick = () => this.closePopup();
+                }
+                setupInteractives(){
+                    const handleInteractive = (el, getKey, showHandler) => {
+                        el.addEventListener('click',(e)=>{
+                            e.stopPropagation();
+                            const key = getKey(el);
+                            if(!this.interactivesFound.has(key)){
+                                this.interactivesFound.add(key);
+                                el.classList.add('found');
+                                this.updateStats();
+                            }
+                            if(showHandler) showHandler(el);
+                        });
+                    };
+                    document.querySelectorAll('.interactive-word').forEach(el=>{
+                        handleInteractive(el, e=>`word_${e.innerText}_${this.currentChapter}`, (e)=>{
+                            this.showCharacterInfo(e.getAttribute('data-info'));
+                        });
+                    });
+                    document.querySelectorAll('.scene-character').forEach(el=>{
+                        handleInteractive(el, e=>`battle_${e.getAttribute('data-character')}_${this.currentChapter}`, (e)=>{
+                            this.showCharacterInfo(e.getAttribute('data-character'));
+                        });
+                    });
+                    document.querySelectorAll('.map-location').forEach(el=>{
+                        handleInteractive(el, e=>`loc_${e.getAttribute('data-location')}_${this.currentChapter}`, (e)=>{
+                            this.showLocationInfo(e.getAttribute('data-location'));
+                        });
+                    });
+                    document.querySelectorAll('[data-interactive]').forEach(el=>{
+                        if(!el.classList.contains('interactive-word') && !el.classList.contains('scene-character') && !el.classList.contains('map-location')){
+                            handleInteractive(el, e=>`big_${e.getAttribute('data-interactive')}_${this.currentChapter}`, (e)=>{
+                                this.showInteractiveInfo(e.getAttribute('data-interactive'));
+                            });
+                        }
+                    });
+                    // диалоговые выборы
+                    document.querySelectorAll('.choice').forEach(choice=>{
+                        choice.addEventListener('click',(e)=>{
+                            e.stopPropagation();
+                            const val = choice.getAttribute('data-choice');
+                            const parent = choice.closest('.dialogue-choices');
+                            if(parent) parent.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));
+                            choice.classList.add('selected');
+                            if(val === 'ch1_1') document.getElementById('reactionText1').innerText = '«Отец, нет! Я отомщу за тебя!»';
+                            else if(val === 'ch1_2') document.getElementById('reactionText1').innerText = '«Вы все умрёте! Клянусь Тормом!»';
+                            else if(val === 'ch2_1') document.getElementById('reactionText2').innerText = '«Если он узнает правду, всё может измениться. Кровные узы сильнее клятв.»';
+                            else if(val === 'ch2_2') document.getElementById('reactionText2').innerText = '«План должен быть исполнен. Никаких колебаний, никакой пощады.»';
+                            else if(val === 'ch2_3') document.getElementById('reactionText2').innerText = '«Возможно, правда сделает его нашим союзником? Братская кровь...»';
+                            else if(val === 'ch3_1') document.getElementById('reactionText3').innerText = '«Отправь Кэмона и Игуса. Они не подведут.»';
+                            else if(val === 'ch3_2') document.getElementById('reactionText3').innerText = '«Используй доппельгангеров. Они проникнут куда угодно.»';
+                            else if(val === 'ch4_1') document.getElementById('reactionText4').innerText = '«Я пойду в Дружескую Руку, как велел отец. Там меня ждут.»';
+                            else if(val === 'ch4_2') document.getElementById('reactionText4').innerText = '«Я сам найду убийц. Мне не нужны наставники.»';
+                            else if(val === 'ch5_1') document.getElementById('reactionText5').innerText = '«Сначала Дружеская Рука, потом — посмотрим.»';
+                            else if(val === 'ch5_2') document.getElementById('reactionText5').innerText = '«Ведите в Нешкель. Работа так работа.»';
+                        });
+                    });
+                }
+                setupProgressTracking(){
+                    let ticking = false;
+                    window.addEventListener('scroll', ()=>{
+                        if(!ticking){
+                            requestAnimationFrame(()=>{
+                                this.updateReadingProgress();
+                                ticking = false;
+                            });
+                            ticking = true;
+                        }
+                    });
+                    setInterval(()=>this.updateTimeSpent(),1000);
+                    window.addEventListener('beforeunload',()=>this.saveProgress());
+                }
+                switchChapter(ch){
+                    this.saveChapterProgress();
+                    this.currentChapter = ch;
+                    this.chapterStartTime = Date.now();
+                    this.updateUI();
+                    window.scrollTo({top:0, behavior: 'auto'});
+                    setTimeout(()=>{
+                        this.maxProgress[ch] = 0;
+                        this.updateReadingProgress();
+                    }, 50);
+                    document.getElementById('prevChapter').disabled = (this.currentChapter === 1);
+                    document.getElementById('nextChapter').disabled = (this.currentChapter === this.totalChapters);
+                }
+                updateUI(){
+                    document.querySelectorAll('.chapter').forEach(c=>c.classList.remove('active'));
+                    document.getElementById(`chapter-${this.currentChapter}`).classList.add('active');
+                    const titles = {1:'Глава 1: Бой на Побережном Пути',2:'Глава 2: Кэндлкип и Саревок',3:'Глава 3: Пророчество Баала'};
+                    document.getElementById('currentChapterTitle').innerText = titles[this.currentChapter];
+                    this.updateStats();
+                }
+                updateReadingProgress(){
+                    const activeChapter = document.getElementById(`chapter-${this.currentChapter}`);
+                    if(!activeChapter) return;
+                    const textContainer = activeChapter.querySelector('.book-text');
+                    if(!textContainer) return;
+                    const containerRect = textContainer.getBoundingClientRect();
+                    const containerTop = containerRect.top + window.scrollY;
+                    const containerBottom = containerTop + containerRect.height;
+                    const viewportBottom = window.scrollY + window.innerHeight;
+                    let scrolled = Math.max(0, viewportBottom - containerTop);
+                    let progress = (scrolled / containerRect.height) * 100;
+                    progress = Math.min(100, Math.max(0, progress));
+                    if(progress > this.maxProgress[this.currentChapter]) this.maxProgress[this.currentChapter] = progress;
+                    progress = this.maxProgress[this.currentChapter];
+                    document.getElementById('readingProgress').style.width = `${progress}%`;
+                    this.chapterProgress[this.currentChapter] = progress;
+                    document.getElementById('chapterProgress').innerHTML = `${Math.round(progress)}%`;
+                    document.getElementById(`chapter${this.currentChapter}Completion`).innerText = `${Math.round(progress)}%`;
+                    const totalWords = {1: 3800, 2: 3400, 3: 3200};
+                    const words = Math.round(totalWords[this.currentChapter] * (progress/100));
+                    this.wordCounts[this.currentChapter] = words;
+                    document.getElementById(`chapter${this.currentChapter}Words`).innerText = words;
+                }
+                updateTimeSpent(){
+                    const sec = Math.floor((Date.now()-this.chapterStartTime)/1000);
+                    const m = Math.floor(sec/60), s = sec%60;
+                    document.getElementById(`chapter${this.currentChapter}Time`).innerText = `${m}:${s.toString().padStart(2,'0')}`;
+                }
+                updateStats(){
+                    const total = this.totalInteractives[this.currentChapter];
+                    const foundCount = this.interactivesFound.size;
+                    const displayed = Math.min(foundCount, total);
+                    document.getElementById(`chapter${this.currentChapter}Interactives`).innerHTML = `${displayed}/${total}`;
+                    document.getElementById('interactivesFound').innerText = displayed;
+                    document.getElementById('totalInteractives').innerText = total;
+                }
+                showCharacterInfo(character){
+                    const chars = {
+                        abdel:{name:'Абдель Эдриан',desc:'Главный герой, сын Баала. Наёмник, который ищет правду о своём происхождении.'},
+                        gorion:{name:'Горион',desc:'Приёмный отец Абделя, маг. Хранитель тайны. Погибает от рук наёмников Железного Трона.'},
+                        kemon:{name:'Кэмон',desc:'Наёмник Железного Трона. Погибает от удара алебарды Игуса.'},
+                        igus:{name:'Игус',desc:'Лучник, убийца Гориона. Убит Абделем серебряным кинжалом.'},
+                        sarevok:{name:'Саревок',desc:'Старший сын Баала, лидер Железного Трона. Брат Абделя, жаждущий войны.'},
+                        tamoko:{name:'Тамоко',desc:'Ассасин из Козакуры, любовница Саревока. Позже предаёт его и помогает Абделю.'},
+                        dagger:{name:'Серебряный кинжал',desc:'Подарок Гориона. Символ связи с отцом, позже оружие против Саревока.'},
+                        iron_throne:{name:'Железный Трон',desc:'Организация из Сембии, стремящаяся монополизировать железо и развязать войну.'},
+                        candlekeep:{name:'Кэндлкип',desc:'Крепость-библиотека, где вырос Абдель.'},
+                        'friendly-arm':{name:'Дружеская Рука',desc:'Постоялый двор, место встречи с Харперами.'},
+                        'baldurs-gate':{name:'Врата Балдура',desc:'Город, где разворачивается заговор.'},
+                        baal:{name:'Баал',desc:'Мёртвый бог убийств, отец Абделя и Саревока. Его кровь течёт в жилах потомков.'},
+                        gibberlings:{name:'Гибберлинги',desc:'Шумные гуманоиды с львиными головами, нападающие в темноте.'},
+                        montaron:{name:'Монтарон',desc:'Халфлинг-вор, агент Железного Трона под прикрытием.'},
+                        kzar:{name:'Кзар',desc:'Безумный маг, спутник Монтарона.'}
+                    };
+                    const c = chars[character] || {name:character, desc:'Персонаж вселенной.'};
+                    document.getElementById('popupContent').innerHTML = `<h3 style="color:var(--accent-gold);">${c.name}</h3><p>${c.desc}</p>`;
+                    this.openPopup();
+                }
+                showLocationInfo(loc){
+                    const locs = {
+                        candlekeep:'Крепость-библиотека, где вырос Абдель. Место, где Горион скрывал правду.',
+                        'friendly-arm':'Постоялый двор, место встречи с Харперами.',
+                        'baldurs-gate':'Центр заговора Железного Трона. Здесь Абдель столкнётся с Саревоком.'
+                    };
+                    document.getElementById('popupContent').innerHTML = `<h3 style="color:var(--accent-gold);">Локация</h3><p>${locs[loc]||'Важное место.'}</p>`;
+                    this.openPopup();
+                }
+                showInteractiveInfo(type){
+                    const info = {
+                        battle:'Сцена боя — кликайте на персонажей.',
+                        map:'Карта показывает путь Абделя.',
+                        sarevok:'Саревок — главный антагонист, брат Абделя.',
+                        kemon:'Кэмон — наёмник, убитый по ошибке Игусом.',
+                        gorion_memory:'Воспоминание о Горионе, который пожертвовал собой.',
+                        montaron:'Монтарон — хитрый вор, на самом деле работающий на Железный Трон.'
+                    };
+                    document.getElementById('popupContent').innerHTML = `<h3 style="color:var(--accent-gold);">Интерактив</h3><p>${info[type]||'Исследуйте мир!'}</p>`;
+                    this.openPopup();
+                }
+                openPopup(){
+                    document.getElementById('popupOverlay').classList.add('active');
+                    document.getElementById('characterPopup').classList.add('active');
+                }
+                closePopup(){
+                    document.getElementById('popupOverlay').classList.remove('active');
+                    document.getElementById('characterPopup').classList.remove('active');
+                }
+                saveChapterProgress(){}
+                saveProgress(){
+                    localStorage.setItem('book_global', JSON.stringify({
+                        currentChapter:this.currentChapter,
+                        progress:this.chapterProgress,
+                        maxProgress:this.maxProgress,
+                        interactives:Array.from(this.interactivesFound)
+                    }));
+                }
+                loadProgress(){
+                    const saved = localStorage.getItem('book_global');
+                    if(saved){
+                        const data = JSON.parse(saved);
+                        this.currentChapter = data.currentChapter || 1;
+                        this.chapterProgress = data.progress || {1:0,2:0,3:0};
+                        this.maxProgress = data.maxProgress || {1:0,2:0,3:0};
+                        this.interactivesFound = new Set(data.interactives || []);
+                        this.updateUI();
+                        this.updateReadingProgress();
+                        document.getElementById('prevChapter').disabled = (this.currentChapter === 1);
+                        document.getElementById('nextChapter').disabled = (this.currentChapter === this.totalChapters);
+                        document.querySelectorAll('.interactive-word, .scene-character, .map-location, [data-interactive]').forEach(el=>{
+                            let key = '';
+                            if(el.classList.contains('interactive-word')) key = `word_${el.innerText}_${this.currentChapter}`;
+                            else if(el.classList.contains('scene-character')) key = `battle_${el.getAttribute('data-character')}_${this.currentChapter}`;
+                            else if(el.classList.contains('map-location')) key = `loc_${el.getAttribute('data-location')}_${this.currentChapter}`;
+                            else if(el.hasAttribute('data-interactive')) key = `big_${el.getAttribute('data-interactive')}_${this.currentChapter}`;
+                            if(key && this.interactivesFound.has(key)) el.classList.add('found');
+                        });
+                    }
+                }
+            }
+            new BookReader();
+        })();
+    </script>
+</body>
+</html>

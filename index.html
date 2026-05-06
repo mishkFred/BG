@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Врата Балдура — Интерактивный лонгрид</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lora:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- все стили как в предыдущей версии, изменения только в CTA и годе --- */
+        :root {
+            --bg-dark: #0B0A18;
+            --bg-card: #1A182D;
+            --accent-gold: #C9A86A;
+            --accent-red: #8B0000;
+            --accent-green: #2E8B57;
+            --accent-purple: #6A5ACD;
+            --text-light: #F5F3F0;
+            --text-muted: #A09B8C;
+            --grid-margin: 60px;
+            --grid-gutter: 24px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 var(--grid-margin);
+        }
+        .hero-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at 20% 50%, rgba(43,35,63,0.4) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(26,24,45,0.3) 0%, transparent 50%),
+                        linear-gradient(135deg, var(--bg-dark) 0%, #1A182D 100%);
+        }
+        .particles { position: absolute; width: 100%; height: 100%; }
+        .particle {
+            position: absolute;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: floatParticle linear infinite;
+        }
+        @keyframes floatParticle {
+            0% { transform: translate(0,0) rotate(0deg); }
+            25% { transform: translate(15px,-15px) rotate(90deg); }
+            50% { transform: translate(0,-25px) rotate(180deg); }
+            75% { transform: translate(-15px,-10px) rotate(270deg); }
+            100% { transform: translate(0,0) rotate(360deg); }
+        }
+        .global-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 20px 0;
+            background: rgba(11,10,24,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(201,168,106,0.1);
+        }
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .logo {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px 0;
+        }
+        .nav-link:hover { color: var(--accent-gold); }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-gold);
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after { width: 100%; }
+        .btn-nav {
+            background: transparent;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 8px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-nav:hover {
+            background: var(--accent-gold);
+            color: var(--bg-dark);
+        }
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 0 60px;
+            position: relative;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: stretch;
+        }
+        .hero-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        .book-cover {
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 3 / 4;
+            background: linear-gradient(145deg, #2A1E36, #3D2B4A);
+            border-radius: 24px;
+            border: 2px solid var(--accent-gold);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.4);
+            transition: transform 0.35s ease, box-shadow 0.3s;
+            transform: rotate(0deg);
+            cursor: pointer;
+        }
+        .book-cover:hover {
+            transform: rotateY(8deg) rotateX(4deg);
+            box-shadow: 0 40px 60px rgba(0,0,0,0.5);
+        }
+        .book-title {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.2;
+            width: 80%;
+            color: var(--text-light);
+        }
+        .book-author {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            text-align: center;
+            color: var(--accent-gold);
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+        }
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 28px;
+            height: 100%;
+        }
+        .title-label {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            background: rgba(201,168,106,0.1);
+            padding: 6px 14px;
+            border-radius: 40px;
+            width: fit-content;
+        }
+        .main-hero-title {
+            font-family: 'Cinzel', serif;
+            font-size: 3.2rem;
+            line-height: 1.2;
+            background: linear-gradient(135deg, var(--accent-gold), #E8C48E);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-tagline {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            border-left: 3px solid var(--accent-gold);
+            padding-left: 20px;
+        }
+        .hero-description {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .stats-group {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            background: rgba(26,24,45,0.5);
+            backdrop-filter: blur(4px);
+            border-radius: 60px;
+            padding: 18px 28px;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        .stat-number {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 6px;
+        }
+        .btn-primary, .btn-secondary {
+            padding: 14px 32px;
+            border-radius: 60px;
+            text-decoration: none;
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-gold), #E8C48E);
+            color: var(--bg-dark);
+            box-shadow: 0 8px 20px rgba(201,168,106,0.2);
+        }
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(201,168,106,0.4);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        .btn-secondary:hover {
+            background: rgba(201,168,106,0.1);
+            transform: translateY(-2px);
+        }
+        .cta-buttons {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        /* секция локаций */
+        .locations-section { padding: 100px 0; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--text-light);
+        }
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: var(--grid-gutter);
+        }
+        .location-card {
+            grid-column: span 4;
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 40px 32px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+            min-height: 380px;
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            border-top: 3px solid var(--accent-gold);
+        }
+        .location-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .location-icon { font-size: 3rem; margin-bottom: 25px; color: var(--accent-gold); }
+        .location-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            color: var(--text-light);
+        }
+        .location-description {
+            color: var(--text-muted);
+            font-size: 1.125rem;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            flex-grow: 1;
+        }
+        .location-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+        .location-chapter {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .location-arrow {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(201,168,106,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .location-card:hover .location-arrow {
+            background: var(--accent-gold);
+            color: var(--bg-dark);
+            transform: translateX(5px);
+        }
+        /* CTA секция — исправлено центрирование кнопок */
+        .hero-cta { padding: 80px 0; text-align: center; }
+        .cta-content {
+            max-width: 872px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(26,24,45,0.8), rgba(43,35,63,0.8));
+            border-radius: 32px;
+            padding: 60px;
+            border: 1px solid rgba(201,168,106,0.2);
+        }
+        .cta-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+        .cta-text {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+        .cta-content .cta-buttons {
+            justify-content: center;
+        }
+        /* подвал */
+        .main-footer {
+            padding: 60px 0 40px;
+            border-top: 1px solid rgba(201,168,106,0.1);
+        }
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: var(--grid-gutter);
+        }
+        .footer-column {
+            grid-column: span 4;
+        }
+        .footer-title {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        .footer-links {
+            list-style: none;
+        }
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+        }
+        .footer-links a:hover {
+            color: var(--accent-gold);
+        }
+        .copyright {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding-top: 40px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(201,168,106,0.1);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        @media (max-width: 1000px) {
+            .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+            .hero-visual { order: 1; justify-content: center; }
+            .hero-content { order: 2; align-items: center; text-align: center; }
+            .title-label { margin-left: auto; margin-right: auto; }
+            .hero-tagline { border-left: none; border-top: 2px solid var(--accent-gold); padding-top: 12px; width: fit-content; }
+            .stats-group { justify-content: center; width: 100%; }
+            .cta-buttons { justify-content: center; }
+            .locations-grid { grid-template-columns: 1fr; }
+            .location-card { grid-column: 1; }
+            .nav-content { flex-direction: column; align-items: stretch; }
+            .nav-links { justify-content: center; flex-wrap: wrap; }
+            .footer-content { grid-template-columns: 1fr; }
+            .footer-column { grid-column: 1; margin-bottom: 40px; }
+        }
+        @media (max-width: 768px) {
+            .container { padding: 0 20px; }
+            .hero-section { padding: 100px 0 40px; }
+            .main-hero-title { font-size: 2.2rem; }
+            .stats-group { flex-direction: column; gap: 20px; border-radius: 28px; }
+            .stat-item { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-bg"><div class="particles" id="particles"></div></div>
+    <nav class="global-nav">
+        <div class="container">
+            <div class="nav-content">
+                <a href="index.html" class="logo"><i class="fas fa-dungeon"></i><span>Врата Балдура</span></a>
+                <div class="nav-links">
+                    <a href="#locations" class="nav-link">Содержание</a>
+                    <a href="author.html" class="nav-link">Об авторе</a>
+                    <a href="book.html" class="btn-nav">Начать чтение</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-grid">
+                <div class="hero-visual">
+                    <div class="book-cover">
+                        <div class="book-title">Врата<br>Балдура</div>
+                        <div class="book-author">Филип Этанс</div>
+                    </div>
+                </div>
+                <div class="hero-content">
+                    <div><span class="title-label">Интерактивная адаптация</span></div>
+                    <h1 class="main-hero-title">Врата Балдура:<br>Роман, который<br>вдохновил BG3</h1>
+                    <div class="hero-tagline">Погружение в Forgotten Realms через живое повествование</div>
+                    <p class="hero-description">Исследуйте легендарные локации, взаимодействуйте с ключевыми персонажами и станьте частью истории, которая легла в основу культовой игры.</p>
+                    <div class="stats-group">
+                        <div class="stat-item"><div class="stat-number">2</div><div class="stat-label">Интерактивные главы</div></div>
+                        <div class="stat-item"><div class="stat-number">8+</div><div class="stat-label">Персонажей</div></div>
+                        <div class="stat-item"><div class="stat-number">15+</div><div class="stat-label">Интерактивов</div></div>
+                    </div>
+                    <div class="cta-buttons">
+                        <a href="book.html#chapter-1" class="btn-primary"><span>Читать с начала</span><i class="fas fa-arrow-right"></i></a>
+                        <a href="#locations" class="btn-secondary"><i class="fas fa-compass"></i><span>Исследовать главы</span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="locations-section" id="locations">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Начните своё путешествие</h2>
+                <p class="section-subtitle">Каждая глава — уникальный интерактивный опыт: карты, диалоги с выбором, портреты.</p>
+            </div>
+            <div class="locations-grid">
+                <a href="book.html#chapter-1" class="location-card">
+                    <div><div class="location-icon"><i class="fas fa-water"></i></div><h3 class="location-title">Побережный Путь</h3><p class="location-description">Глава первая: Абдель и Горион атакованы наёмниками. Интерактивный бой, детальные портреты.</p></div>
+                    <div class="location-meta"><span class="location-chapter">Глава 1</span><div class="location-arrow"><i class="fas fa-arrow-right"></i></div></div>
+                </a>
+                <a href="book.html#chapter-2" class="location-card">
+                    <div><div class="location-icon"><i class="fas fa-landmark"></i></div><h3 class="location-title">Кэндлкип</h3><p class="location-description">Флэшбэк в прошлое Абделя. Интерактивная карта пути, диалоги с ветвлением, портрет Саревока.</p></div>
+                    <div class="location-meta"><span class="location-chapter">Глава 2</span><div class="location-arrow"><i class="fas fa-arrow-right"></i></div></div>
+                </a>
+                <a href="book.html#sarevok" class="location-card">
+                    <div><div class="location-icon"><i class="fas fa-crown"></i></div><h3 class="location-title">Железный Трон</h3><p class="location-description">За кулисами заговора. Интерактивные схемы, скрытая информация, ветвящиеся сценарии.</p></div>
+                    <div class="location-meta"><span class="location-chapter">Особый раздел</span><div class="location-arrow"><i class="fas fa-arrow-right"></i></div></div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="hero-cta">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Готовы к погружению?</h2>
+                <p class="cta-text">Присоединяйтесь к читателям, которые уже открыли для себя мир Forgotten Realms через интерактивную адаптацию. Бесплатно, без регистрации.</p>
+                <div class="cta-buttons">
+                    <a href="book.html#chapter-1" class="btn-primary"><i class="fas fa-book-open"></i><span>Читать с начала</span></a>
+                    <a href="author.html" class="btn-secondary"><i class="fas fa-user"></i><span>Узнать об авторе</span></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3 class="footer-title">Проект</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html"><i class="fas fa-home"></i> Главная</a></li>
+                        <li><a href="book.html#chapter-1"><i class="fas fa-book-open"></i> Начать чтение</a></li>
+                        <li><a href="#"><i class="fas fa-question-circle"></i> FAQ</a></li>
+                        <li><a href="#"><i class="fas fa-rss"></i> Блог разработки</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3 class="footer-title">Ресурсы</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fab fa-figma"></i> Figma прототип</a></li>
+                        <li><a href="#"><i class="fab fa-github"></i> Исходный код</a></li>
+                        <li><a href="#"><i class="fas fa-file-code"></i> Документация</a></li>
+                        <li><a href="#"><i class="fas fa-palette"></i> Гайд по стилю</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3 class="footer-title">Контакты</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-envelope"></i> contact@baldursgate-adaptation.com</a></li>
+                        <li><a href="#"><i class="fab fa-telegram"></i> Telegram канал</a></li>
+                        <li><a href="#"><i class="fab fa-discord"></i> Discord сообщество</a></li>
+                        <li><a href="#"><i class="fab fa-twitter"></i> Twitter обновления</a></li>
+                    </ul>
+                </div>
+                <div class="copyright">
+                    <p>© 2026 Интерактивный лонгрид "Врата Балдура". Неофициальный проект для образовательных целей.</p>
+                    <p style="margin-top: 10px; font-size: 0.8rem;">Forgotten Realms, Baldur's Gate, персонажи и связанные с ними элементы являются товарными знаками Wizards of the Coast LLC.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function createParticles() {
+            const container = document.getElementById('particles');
+            if (!container) return;
+            for (let i = 0; i < 50; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 5 + 2;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.top = `${Math.random() * 100}%`;
+                p.style.animationDuration = `${15 + Math.random() * 25}s`;
+                p.style.animationDelay = `${Math.random() * 10}s`;
+                container.appendChild(p);
+            }
+        }
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href && href.startsWith('#')) {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.location-card, .cta-content').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            observer.observe(el);
+        });
+        document.addEventListener('DOMContentLoaded', createParticles);
+    </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+/* Основные переменные и сброс */
+:root {
+    /* Цветовая палитра в стиле темного фэнтези */
+    --color-bg-dark: #0B0A18;
+    --color-bg-card: #1A182D;
+    --color-accent-gold: #C9A86A;
+    --color-accent-red: #8B0000;
+    --color-accent-green: #2E8B57;
+    --color-text-light: #E8E6E3;
+    --color-text-muted: #A09B8C;
+    
+    /* Отступы сетки */
+    --margin-desktop: 60px;
+    --margin-tablet: 40px;
+    --margin-mobile: 20px;
+    --gutter: 24px;
+    
+    /* Шрифты */
+    --font-heading: 'Cinzel', serif;
+    --font-body: 'Lora', serif;
+    
+    /* Тени и эффекты */
+    --shadow-heavy: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --shadow-light: 0 5px 15px rgba(0, 0, 0, 0.3);
+    --glow-gold: 0 0 20px rgba(201, 168, 106, 0.5);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-body);
+    color: var(--color-text-light);
+    background-color: var(--color-bg-dark);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 var(--margin-desktop);
+}
+
+/* Сетка 12 колонок */
+.grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--gutter);
+}
+
+/* Общие стили для всех страниц */
+.main-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: rgba(11, 10, 24, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 20px 0;
+    border-bottom: 1px solid rgba(201, 168, 106, 0.2);
+}
+
+.main-nav {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+}
+
+.nav-link {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--color-accent-gold);
+    text-shadow: var(--glow-gold);
+}
+
+.progress-bar {
+    height: 4px;
+    background: rgba(26, 24, 45, 0.5);
+    margin-top: 10px;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-accent-gold), var(--color-accent-green));
+    transition: width 0.5s ease;
+}
+
+/* ========== СТИЛИ ДЛЯ ГЛАВНОЙ СТРАНИЦЫ ========== */
+.page-home {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.hero-section {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 100vh;
+    padding: 100px 0 60px;
+}
+
+.hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(rgba(11, 10, 24, 0.8), rgba(11, 10, 24, 0.9)),
+                url('../assets/images/hero-bg-placeholder.jpg') center/cover;
+    z-index: -1;
+}
+
+.hero-content {
+    text-align: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.hero-title {
+    font-family: var(--font-heading);
